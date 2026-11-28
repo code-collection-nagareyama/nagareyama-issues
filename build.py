@@ -65,6 +65,21 @@ THEME_COLOR = {
 # THEME_COLOR をそのまま文字に使うと白地で 3.5〜4.4:1 にしかならず、
 # 点灯中のチップ（白文字）も 防災 で 3.55:1 と読みにくかった。
 # 線・アイコン・メーターは THEME_COLOR のまま（装飾なので 4.5:1 は不要）。
+# 暗い地（--panel #1a201d）で 4.5:1 に届く明るいほう。
+# ダークモードでは THEME_INK をそのまま使うと 2:1 前後まで落ちる。
+THEME_INK_DARK = {
+    "移動・交通": "#6692f1",
+    "暮らし・商業": "#ca8550",
+    "安全・道路": "#e76969",
+    "防災": "#ee7435",
+    "防災 × 福祉": "#a77bf3",
+    "子育て": "#e5669e",
+    "施設・行政": "#569eb1",
+    "財政": "#7fa152",
+    "健康・救急": "#ea6381",
+    "環境": "#52a28b",
+}
+
 THEME_INK = {
     "移動・交通": "#245fe2",
     "暮らし・商業": "#ab4f09",
@@ -498,6 +513,7 @@ def page(title, body, css_depth=0, desc="", nav="index"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -547,16 +563,17 @@ def render_index(d):
         ' aria-pressed="true">すべて</button>'
     ) + "".join(
         f'<button type="button" class="chip" data-theme="{esc(t)}" aria-pressed="false"'
-        f' style="--ci:{THEME_INK[t]}">{esc(t)}</button>'
+        f' style="--cl:{THEME_INK[t]}; --cd:{THEME_INK_DARK[t]}">{esc(t)}</button>'
         for t in themes
     )
     cards = []
     for it in d["issues"]:
         c = THEME_COLOR.get(it["theme"], "#555")
         ci = THEME_INK.get(it["theme"], c)
+        cd = THEME_INK_DARK.get(it["theme"], ci)
         f = it["feasibility"]
         cards.append(f"""
-<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}; --ci:{ci}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}" aria-labelledby="lbl-{esc(it['id'])}">
+<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}; --cl:{ci}; --cd:{cd}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}" aria-labelledby="lbl-{esc(it['id'])}">
   <div class="card-head">
     <span class="card-id">{esc(it['id'])}</span>
     <span class="card-theme">{esc(it['theme'])}</span>
@@ -635,6 +652,7 @@ def render_index(d):
 def render_issue(it, prev_it, next_it):
     c = THEME_COLOR.get(it["theme"], "#555")
     ci = THEME_INK.get(it["theme"], c)
+    cd = THEME_INK_DARK.get(it["theme"], ci)
     f = it["feasibility"]
     p = it["persona"]
     pain = it["pain"]
@@ -689,7 +707,7 @@ def render_issue(it, prev_it, next_it):
         nav.append("<span></span>")
 
     body = f"""
-<article class="issue" style="--c:{c}; --ci:{ci}">
+<article class="issue" style="--c:{c}; --cl:{ci}; --cd:{cd}">
   <nav class="crumbs" aria-label="パンくず"><a href="../index.html">課題一覧</a> <span>/</span> {esc(it['id'])}</nav>
 
   <header class="issue-head">
@@ -836,7 +854,7 @@ def render_template_page(d):
 <section class="block">
   <h2>3コマ図について</h2>
   <p class="sub">困っている場面は、すべて同じ3幕でそろえています。1コマ目で当事者のいまを出し、2コマ目で壁を一つに絞り、3コマ目でデータが効く形を示しました。絵は都度描き起こさず、共通のシンボルから選んでいます。</p>
-  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}; --ci:{THEME_INK[sample['theme']]}">{scene_both(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
+  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}; --cl:{THEME_INK[sample['theme']]}; --cd:{THEME_INK_DARK[sample['theme']]}">{scene_both(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
   <p class="sub">上は「{esc(sample['title'])}」のカードです。10枚すべてが、この骨格で書かれています。下は、3コマに使った共通のシンボルです。</p>
   <div class="iconset">
     {''.join(f'<span class="ic"><span>{use_icon(k, 28)}</span><span class="lbl">{esc(ICON_LABEL[k])}</span></span>' for k in ICONS)}
@@ -946,8 +964,33 @@ CSS = """
   --font-serif:'Zen Old Mincho','Hiragino Mincho ProN',serif;
   --bg:var(--paper); --ink2:var(--ink-soft); --ink3:var(--dim);
   --line2:#eceee6; --accent:var(--green); --code:#eef4ea;
+  /* 色のついた面にのせる文字と、その面の地。ダークで入れ替える */
+  --on-fg:#fff; --tint-base:#fff; --tint-pct:12%; --btn-bg:var(--green-deep);
+  --title:var(--green-deep);
+}
+
+/* テーマ色の文字・面は、地の明るさで使い分ける（--cl / --cd をHTMLが渡す） */
+[style*="--cl"]{--ci:var(--cl)}
+
+:root{
   --shadow:0 1px 2px rgba(31,42,36,.05), 0 8px 24px -16px rgba(31,42,36,.22);
   --maxw:1120px;
+  color-scheme:light;
+}
+
+/* 端末が暗い配色を求めているときは、紙色を沈めて同じ骨格のまま出す。
+   テーマ色は暗い地では 2:1 前後まで落ちるので、--cd（明るいほう）に替える。 */
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --ink:#e9ede9; --ink-soft:#b6c0b9; --dim:#8d9a93;
+    --paper:#121614; --panel:#1a201d; --line:#333c38; --line2:#262e2a;
+    --green:#7fc49a; --green-pale:#1e2a23; --code:#1e2a23;
+    --on-fg:#10150f; --tint-base:var(--panel); --tint-pct:18%; --btn-bg:#2f7d55;
+    --title:#cfe6d8;
+    --shadow:0 1px 2px rgba(0,0,0,.40), 0 8px 24px -16px rgba(0,0,0,.65);
+  }
+  [style*="--cl"]{--ci:var(--cd)}
 }
 
 *{box-sizing:border-box}
@@ -1003,9 +1046,9 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 /* hero */
 .hero{padding:56px 0 32px; max-width:900px}
 .hero.narrow{max-width:760px}
-.kicker{margin:0 0 12px; font-size:13px; letter-spacing:.14em; color:var(--green-deep); font-weight:700}
+.kicker{margin:0 0 12px; font-size:13px; letter-spacing:.14em; color:var(--accent); font-weight:700}
 .hero h1{margin:0 0 20px; font-size:clamp(26px,4vw,36px); font-weight:700; letter-spacing:.02em;
-  font-family:var(--font-serif); color:var(--green-deep)}
+  font-family:var(--font-serif); color:var(--title)}
 .lede{margin:0; color:var(--ink2); font-size:16px; max-width:42em}
 .lede a{color:var(--accent)}
 
@@ -1029,7 +1072,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   -webkit-tap-highlight-color:transparent;
   border:1px solid var(--line); background:var(--panel); color:var(--ink2)}
 .chip:hover{border-color:var(--ink3)}
-.chip.on{background:var(--ci,var(--accent)); border-color:var(--ci,var(--accent)); color:#fff}
+.chip.on{background:var(--ci,var(--accent)); border-color:var(--ci,var(--accent)); color:var(--on-fg)}
 .chip-all{font-weight:700; margin-right:4px}
 .chip-all.on{--ci:var(--ink)}
 .filter-count{margin:0 0 0 auto; font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
@@ -1051,7 +1094,8 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .card-head{display:flex; align-items:center; gap:10px; padding:12px 16px 0}
 .card-id{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--ci,var(--c))}
 .card-theme{font-size:11.5px; padding:2px 9px; border-radius:999px; color:var(--ci,var(--c));
-  background:color-mix(in srgb, var(--c) 12%, #fff); border:1px solid color-mix(in srgb, var(--c) 30%, transparent)}
+  background:color-mix(in srgb, var(--c) var(--tint-pct), var(--tint-base));
+  border:1px solid color-mix(in srgb, var(--c) 30%, transparent)}
 .card-theme.big{font-size:12.5px; padding:3px 12px; display:inline-block}
 .card-body{display:flex; gap:14px; padding:12px 16px 14px; flex:1}
 .card-ico{color:var(--c); flex:0 0 auto; opacity:.9}
@@ -1065,7 +1109,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .meter-lbl{font-size:10.5px; color:var(--ink3)}
 .meter{display:inline-flex; gap:2.5px; align-items:center; margin-right:4px}
 .meter .dot{width:6px; height:6px; border-radius:50%; background:var(--line); display:block}
-.meter .dot.on{background:var(--c,var(--accent))}
+.meter .dot.on{background:var(--ci,var(--accent))}
 
 /* backlog */
 .backlog{padding-top:20px; border-top:1px solid var(--line)}
@@ -1087,23 +1131,23 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .issue{max-width:900px; margin:0 auto}
 .issue-head{padding:18px 0 30px; border-bottom:1px solid var(--line)}
 .issue-head h1{margin:14px 0 14px; font-size:clamp(22px,3.6vw,32px); font-weight:700; letter-spacing:.02em;
-  font-family:var(--font-serif); color:var(--green-deep)}
+  font-family:var(--font-serif); color:var(--title)}
 .issue-catch{margin:0; font-size:15.5px; color:var(--ink2); max-width:40em;
   border-left:3px solid var(--c); padding-left:14px}
 .issue-actions{margin:18px 0 0}
 .gh-issue{
   display:inline-flex; align-items:center; justify-content:center;
-  background:var(--green-deep); color:#f2f5ee; text-decoration:none;
+  background:var(--btn-bg); color:#f2f5ee; text-decoration:none;
   font-size:14px; font-weight:700; padding:10px 16px; border-radius:8px;
   line-height:1.4;
 }
-.gh-issue:hover{background:var(--green); color:#fff}
+.gh-issue:hover{background:var(--green); color:var(--on-fg)}
 .block.report .sub{margin-bottom:14px}
 .block{padding:38px 0; border-bottom:1px solid var(--line2)}
 .block:last-of-type{border-bottom:none}
 .block h2{display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:18px; font-weight:700}
 .block h2 .n{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
-  border-radius:6px; background:var(--c,var(--accent)); color:#fff; font-size:12px; font-weight:700; flex:0 0 auto}
+  border-radius:6px; background:var(--ci,var(--accent)); color:var(--on-fg); font-size:12px; font-weight:700; flex:0 0 auto}
 .block h3.subhead{margin:22px 0 8px; font-size:13.5px; font-weight:700; color:var(--ink2)}
 .block.two{display:grid; grid-template-columns:1fr 1fr; gap:40px}
 @media(max-width:760px){.block.two{grid-template-columns:1fr; gap:8px}}
@@ -1132,11 +1176,11 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   .scene-v{display:block}
   .scene-wrap{overflow-x:visible}
 }
-.scene{--sc:var(--c,var(--accent))}
+.scene{--sc:var(--ci,var(--accent))}
 .scene .pnl-bg{fill:color-mix(in srgb, var(--sc) 5%, var(--panel)); stroke:var(--line)}
 .scene .pnl-wall .pnl-bg{fill:color-mix(in srgb, var(--sc) 10%, var(--panel)); stroke:color-mix(in srgb,var(--sc) 35%,transparent); stroke-dasharray:5 4}
 .scene .pnl-tab{fill:var(--sc); opacity:.92}
-.scene .pnl-tablabel{fill:#fff; font-size:12.5px; font-weight:700;
+.scene .pnl-tablabel{fill:var(--on-fg); font-size:12.5px; font-weight:700;
   font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
 .scene .pnl-icon{color:var(--sc)}
 .scene .pnl-icon use{stroke:currentColor; fill:none}
@@ -1240,7 +1284,12 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
 .foot p{margin:0 0 6px}
 .foot a{color:var(--green)}
 @media print{
-  .header,.skip,.filters,.gh-issue,.prevnext,.backlog,.empty{display:none}
+  /* 端末がダークでも、紙は白い */
+  :root{--paper:#fff; --panel:#fff; --ink:#000; --ink-soft:#333; --dim:#555;
+    --line:#bbb; --line2:#ddd; --on-fg:#fff; --tint-base:#fff; --tint-pct:12%;
+    --code:#f2f2f2; --shadow:none; color-scheme:light}
+  [style*="--cl"]{--ci:var(--cl)}
+  .header,.skip,.filters,.gh-issue,.prevnext,.backlog,.empty,.backlink{display:none}
   body{background:#fff; color:#000}
   main{padding:0; max-width:none}
   a{color:#000}

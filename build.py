@@ -427,13 +427,15 @@ def meter(value, maximum=5, label=""):
     dots = "".join(
         f'<span class="dot{" on" if i < value else ""}"></span>' for i in range(maximum)
     )
-    return f'<span class="meter" title="{esc(label)}: {value}/{maximum}">{dots}</span>'
+    name = f"{label}: {value}/{maximum}" if label else f"{value}/{maximum}"
+    return f'<span class="meter" role="img" aria-label="{esc(name)}" title="{esc(name)}">{dots}</span>'
 
 
 # ---------------------------------------------------------------- layout
 def nav_link(label, href, current, name):
     cls = "nav-link active" if current == name else "nav-link"
-    return f'<a class="{cls}" href="{href}">{label}</a>'
+    cur = ' aria-current="page"' if current == name else ""
+    return f'<a class="{cls}" href="{href}"{cur}>{label}</a>'
 
 
 def page(title, body, css_depth=0, desc="", nav="index"):
@@ -453,6 +455,7 @@ def page(title, body, css_depth=0, desc="", nav="index"):
 </head>
 <body>
 {icon_defs()}
+<a class="skip" href="#main">本文へ移動</a>
 <header class="header">
   <a class="brand" href="{up}index.html">{SITE_BRAND}<small>{SITE_TAGLINE}</small></a>
   <nav class="nav" aria-label="メインメニュー">
@@ -461,7 +464,7 @@ def page(title, body, css_depth=0, desc="", nav="index"):
     {nav_link("データ出典", up + "sources.html", nav, "sources")}
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
 {body}
 </main>
 <footer class="foot">
@@ -483,8 +486,12 @@ def render_index(d):
         for c in m["context"]
     )
     themes = sorted({i["theme"] for i in d["issues"]}, key=lambda t: list(THEME_COLOR).index(t))
-    chips = "".join(
-        f'<button class="chip" data-theme="{esc(t)}" style="--c:{THEME_COLOR[t]}">{esc(t)}</button>'
+    chips = (
+        '<button type="button" class="chip chip-all on" data-all="1"'
+        ' aria-pressed="true">すべて</button>'
+    ) + "".join(
+        f'<button type="button" class="chip" data-theme="{esc(t)}" aria-pressed="false"'
+        f' style="--c:{THEME_COLOR[t]}">{esc(t)}</button>'
         for t in themes
     )
     cards = []
@@ -537,21 +544,24 @@ def render_index(d):
   <div class="stats">{ctx}</div>
 </section>
 
-<section class="filters" aria-label="絞り込み">
+<section class="filters" aria-label="絞り込みと並び替え">
   <div class="filter-row">
-    <span class="filter-lbl">テーマ</span>
-    <div class="chips">{chips}</div>
+    <span class="filter-lbl" id="lbl-theme">テーマ <small>複数選べます</small></span>
+    <div class="chips" role="group" aria-labelledby="lbl-theme">{chips}</div>
   </div>
   <div class="filter-row">
-    <span class="filter-lbl">並び替え</span>
-    <div class="chips">
-      <button class="chip sort on" data-sort="id">番号順</button>
-      <button class="chip sort" data-sort="data">データが揃っている順</button>
-      <button class="chip sort" data-sort="easy">作りやすい順</button>
+    <span class="filter-lbl" id="lbl-sort">並び替え</span>
+    <div class="chips" role="group" aria-labelledby="lbl-sort">
+      <button type="button" class="chip sort on" data-sort="id" aria-pressed="true">番号順</button>
+      <button type="button" class="chip sort" data-sort="data" aria-pressed="false">データが揃っている順</button>
+      <button type="button" class="chip sort" data-sort="easy" aria-pressed="false">作りやすい順</button>
     </div>
   </div>
-  <p class="filter-count"><span id="count">{len(d['issues'])}</span> 件</p>
+  <p class="filter-count" aria-live="polite"><span id="count">{len(d['issues'])}</span> 件</p>
 </section>
+
+<p class="empty" id="empty" hidden>えらんだテーマに当てはまるカードがありません。
+  <button type="button" class="chip" id="empty-reset">すべて表示する</button></p>
 
 <section class="grid" id="grid">{''.join(cards)}</section>
 
@@ -882,6 +892,22 @@ CSS = """
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+
+/* キーボード操作の可視化 */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px}
+.header a:focus-visible{outline-color:#fff; outline-offset:1px}
+.card:focus-visible{outline-offset:3px}
+main:focus{outline:none}
+.skip{position:absolute; top:0; left:-9999px; z-index:60; padding:10px 16px;
+  background:var(--panel); color:var(--accent); border:1px solid var(--accent);
+  border-radius:0 0 8px 0; font-size:13px; text-decoration:none}
+.skip:focus{left:0}
+@media(prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important; animation-duration:.01ms!important;
+    animation-iteration-count:1!important; scroll-behavior:auto!important}
+  .card:hover{transform:none}
+}
 body{
   margin:0; background:var(--paper); color:var(--ink);
   font-family:var(--font-sans);
@@ -935,12 +961,21 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:8px}
 .filter-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .filter-lbl{font-size:12px; color:var(--ink3); letter-spacing:.08em}
+.filter-lbl small{font-size:11px; letter-spacing:0; opacity:.8}
 .chips{display:flex; flex-wrap:wrap; gap:6px}
-.chip{font:inherit; font-size:12.5px; line-height:1.4; padding:4px 11px; border-radius:999px; cursor:pointer;
+.chip{font:inherit; font-size:12.5px; line-height:1.4; min-height:32px; padding:6px 12px;
+  border-radius:999px; cursor:pointer; display:inline-flex; align-items:center;
+  -webkit-tap-highlight-color:transparent;
   border:1px solid var(--line); background:var(--panel); color:var(--ink2)}
 .chip:hover{border-color:var(--ink3)}
 .chip.on{background:var(--c,var(--accent)); border-color:var(--c,var(--accent)); color:#fff}
-.filter-count{margin:0 0 0 auto; font-size:12.5px; color:var(--ink3)}
+.chip-all{font-weight:700; margin-right:4px}
+.chip-all.on{--c:var(--ink)}
+.filter-count{margin:0 0 0 auto; font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
+.empty{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:28px 0 0; padding:18px;
+  font-size:14px; color:var(--ink2); background:var(--panel);
+  border:1px dashed var(--line); border-radius:12px}
+.empty[hidden]{display:none}
 
 /* grid */
 .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr)); gap:14px; padding:28px 0}
@@ -948,6 +983,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   border-radius:14px; text-decoration:none; overflow:hidden; box-shadow:var(--shadow);
   transition:transform .14s ease, border-color .14s ease}
 .card:hover{transform:translateY(-2px); border-color:var(--c)}
+.card[hidden]{display:none}
 .card-head{display:flex; align-items:center; gap:10px; padding:12px 16px 0}
 .card-id{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--c)}
 .card-theme{font-size:11.5px; padding:2px 9px; border-radius:999px; color:var(--c);
@@ -1146,6 +1182,8 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
   .card-foot{align-items:flex-start}
   .gh-issue{width:100%; box-sizing:border-box}
   .filter-count{margin-left:0}
+  .chip{min-height:40px; padding:9px 14px; font-size:13px}
+  .filters{gap:10px 18px}
 }
 """
 
@@ -1153,47 +1191,146 @@ JS = """
 (function(){
   var grid = document.getElementById('grid');
   if(!grid) return;
+
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
   var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var emptyReset = document.getElementById('empty-reset');
+  var themeBtns = Array.prototype.slice.call(document.querySelectorAll('.chip[data-theme]'));
+  var allBtn = document.querySelector('.chip[data-all]');
+  var sortBtns = Array.prototype.slice.call(document.querySelectorAll('.chip.sort'));
+  var known = themeBtns.map(function(b){ return b.dataset.theme; });
+
+  function idnum(c){
+    var el = c.querySelector('.card-id');
+    return el ? (parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0) : 0;
+  }
+  var KEYS = {
+    id:   idnum,
+    data: function(c){ return -parseInt(c.dataset.data, 10); },
+    easy: function(c){ return parseInt(c.dataset.diff, 10); }
+  };
+
   var active = new Set();
   var sort = 'id';
+  var laidOut = null;
+
+  function press(btn, on){
+    if(!btn) return;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  // チップの点灯状態を、いまの選択からそのまま描き直す。
+  // 「すべて」はテーマ未選択のときに点灯する = 押せば解除できることが一目で分かる。
+  function paint(){
+    themeBtns.forEach(function(b){ press(b, active.has(b.dataset.theme)); });
+    press(allBtn, active.size === 0);
+    sortBtns.forEach(function(b){ press(b, b.dataset.sort === sort); });
+  }
+
+  function layout(){
+    if(laidOut === sort) return;
+    laidOut = sort;
+    var key = KEYS[sort];
+    var frag = document.createDocumentFragment();
+    cards.slice().sort(function(a, b){
+      var d = key(a) - key(b);
+      return d !== 0 ? d : idnum(a) - idnum(b);
+    }).forEach(function(c){ frag.appendChild(c); });
+    grid.appendChild(frag);
+  }
 
   function apply(){
     var shown = 0;
     cards.forEach(function(c){
       var ok = active.size === 0 || active.has(c.dataset.theme);
-      c.style.display = ok ? '' : 'none';
+      c.hidden = !ok;
       if(ok) shown++;
     });
     if(count) count.textContent = shown;
-    var key = {
-      id:   function(c){ return parseInt(c.querySelector('.card-id').textContent.replace('N-',''),10); },
-      data: function(c){ return -parseInt(c.dataset.data,10); },
-      easy: function(c){ return parseInt(c.dataset.diff,10); }
-    }[sort];
-    cards.slice().sort(function(a,b){
-      var d = key(a) - key(b);
-      return d !== 0 ? d : a.querySelector('.card-id').textContent.localeCompare(b.querySelector('.card-id').textContent);
-    }).forEach(function(c){ grid.appendChild(c); });
+    if(empty) empty.hidden = shown !== 0;
+    layout();
   }
 
-  document.querySelectorAll('.chip[data-theme]').forEach(function(b){
+  function sync(){ paint(); apply(); }
+
+  // 絞り込みと並び替えを URL に残す。共有・再読み込み・詳細ページからの戻りで復元できる。
+  // replaceState なので、戻るボタンがチップ1つずつ巻き戻ることはない。
+  function toUrl(){
+    var parts = [];
+    if(active.size) parts.push('theme=' + encodeURIComponent(Array.from(active).join('|')));
+    if(sort !== 'id') parts.push('sort=' + sort);
+    var hash = parts.length ? '#' + parts.join('&') : '';
+    if(hash === location.hash || (!hash && !location.hash)) return;
+    try{ history.replaceState(null, '', location.pathname + location.search + hash); }
+    catch(e){}
+  }
+
+  function fromUrl(){
+    active.clear();
+    sort = 'id';
+    location.hash.replace(/^#/, '').split('&').forEach(function(kv){
+      var i = kv.indexOf('=');
+      if(i < 1) return;
+      var k = kv.slice(0, i);
+      var v = decodeURIComponent(kv.slice(i + 1));
+      if(k === 'theme'){
+        v.split('|').forEach(function(t){
+          if(known.indexOf(t) !== -1) active.add(t);
+        });
+      }else if(k === 'sort' && KEYS[v]){
+        sort = v;
+      }
+    });
+  }
+
+  themeBtns.forEach(function(b){
     b.addEventListener('click', function(){
       var t = b.dataset.theme;
-      if(active.has(t)){ active.delete(t); b.classList.remove('on'); }
-      else { active.add(t); b.classList.add('on'); }
-      apply();
+      if(active.has(t)) active.delete(t); else active.add(t);
+      sync();
+      toUrl();
     });
   });
-  document.querySelectorAll('.chip.sort').forEach(function(b){
+
+  if(allBtn){
+    allBtn.addEventListener('click', function(){
+      if(!active.size) return;
+      active.clear();
+      sync();
+      toUrl();
+    });
+  }
+
+  if(emptyReset){
+    emptyReset.addEventListener('click', function(){
+      active.clear();
+      sync();
+      toUrl();
+      if(allBtn) allBtn.focus();
+    });
+  }
+
+  sortBtns.forEach(function(b){
     b.addEventListener('click', function(){
-      document.querySelectorAll('.chip.sort').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on');
       sort = b.dataset.sort;
-      apply();
+      sync();
+      toUrl();
     });
   });
-  apply();
+
+  // #main のようなページ内アンカーでは状態を読み直さない（絞り込みを消さない）
+  function isStateHash(){
+    var h = location.hash.replace(/^#/, '');
+    return h === '' || h.indexOf('=') !== -1;
+  }
+  function reread(){ if(isStateHash()){ fromUrl(); sync(); } }
+  window.addEventListener('hashchange', reread);
+  window.addEventListener('popstate', reread);
+
+  fromUrl();
+  sync();
 })();
 """
 

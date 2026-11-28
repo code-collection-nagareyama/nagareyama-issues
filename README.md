@@ -48,7 +48,7 @@ data/issues.json          全カードのデータ（ここが唯一の情報源
 schema/issue.schema.json  テンプレートのJSON Schema
 build.py                  issues.json → docs/ を生成
 docs/                     生成物。GitHub Pages の公開ディレクトリ
-  index.html              一覧（テーマ絞り込み・並び替え）
+  index.html              一覧（テーマ絞り込み・並び替え。選択は URL に残るので共有できる）
   template.html           テンプレート仕様とアイコン集
   sources.html            データ出典と、その扱い方
   issues/<slug>.html      各カードの詳細

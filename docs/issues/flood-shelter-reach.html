@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>N-04 浸水したとき、その避難所まで歩いて行けるのか — Nagareyama Issues</title>
 <meta name="description" content="指定避難所・避難場所は87件、緯度経度つきで公開されている。一方で洪水ハザードマップは200年に1度から1,000年程度に1度の想定へ見直され、浸水域は広がった。両者を重ねた「実際に到達できる避難所」の情報がない。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<!-- 外部フォントの取得が遅い・塞がれている回線でも本文を先に出す。
+     端末のゴシックで組まれたあと、届いた時点で差し替わる。 -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BE%3C/text%3E%3C/svg%3E">
 </head>
@@ -24,14 +28,14 @@
 </header>
 <main id="main" tabindex="-1">
 
-<article class="issue" style="--c:#ea580c">
-  <nav class="crumbs"><a href="../index.html">課題一覧</a> <span>/</span> N-04</nav>
+<article class="issue" style="--c:#ea580c; --cl:#b74509; --cd:#ee7435">
+  <nav class="crumbs" aria-label="パンくず"><a href="../index.html">課題一覧</a> <span>/</span> N-04</nav>
 
   <header class="issue-head">
     <span class="card-theme big">防災</span>
     <h1>浸水したとき、その避難所まで歩いて行けるのか</h1>
     <p class="issue-catch">指定避難所・避難場所は87件、緯度経度つきで公開されている。一方で洪水ハザードマップは200年に1度から1,000年程度に1度の想定へ見直され、浸水域は広がった。両者を重ねた「実際に到達できる避難所」の情報がない。</p>
-    <p class="issue-actions"><a class="gh-issue" href="https://github.com/code-collection-nagareyama/nagareyama-issues/issues/new?template=n-04-flood-shelter-reach.yml&amp;title=%5BN-04%5D%20" target="_blank" rel="noopener noreferrer">このカードへの気づきを起票する</a></p>
+    <p class="issue-actions"><a class="gh-issue" href="https://github.com/code-collection-nagareyama/nagareyama-issues/issues/new?template=n-04-flood-shelter-reach.yml&amp;title=%5BN-04%5D%20" target="_blank" rel="noopener noreferrer">このカードへの気づきを起票する<span class="vh">（新しいタブで開きます）</span></a></p>
   </header>
 
   <section class="block persona-block">
@@ -53,7 +57,7 @@
 
   <section class="block">
     <h2><span class="n">2</span>困っている場面</h2>
-    <div class="scene-wrap"><svg class="scene" viewBox="0 0 780 244" role="img" aria-label="困っている場面の3コマ図" xmlns="http://www.w3.org/2000/svg"><g class="pnl pnl-now" transform="translate(0,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="232" rx="14"/><rect class="pnl-tab" x="14" y="14" width="44" height="24" rx="12"/><text class="pnl-tablabel" x="36.0" y="30" text-anchor="middle">いま</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-flood"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">台風が近づく。</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">避難情報が出るかもしれない夕方</text></g><g class="arrow"><path d="M246 122h14"/><path d="M255 117l5 5-5 5"/></g><g class="pnl pnl-wall" transform="translate(270,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="232" rx="14"/><rect class="pnl-tab" x="14" y="14" width="83" height="24" rx="12"/><text class="pnl-tablabel" x="55.5" y="30" text-anchor="middle">ぶつかる壁</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-question"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">避難所の場所は分かる。</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">そこまでの道が使えるかは分からない</text></g><g class="arrow"><path d="M516 122h14"/><path d="M525 117l5 5-5 5"/></g><g class="pnl pnl-wish" transform="translate(540,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="232" rx="14"/><rect class="pnl-tab" x="14" y="14" width="83" height="24" rx="12"/><text class="pnl-tablabel" x="55.5" y="30" text-anchor="middle">こうしたい</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-shelter"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">浸水深で経路を除外し、</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">「歩いて行ける避難所」だけを出す</text></g></svg></div>
+    <div class="scene-wrap"><svg class="scene scene-h" viewBox="0 0 780 244" role="img" aria-label="困っている場面の3コマ図" xmlns="http://www.w3.org/2000/svg"><g class="pnl pnl-now" transform="translate(0,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="232" rx="14"/><rect class="pnl-tab" x="14" y="14" width="44" height="24" rx="12"/><text class="pnl-tablabel" x="36.0" y="30" text-anchor="middle">いま</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-flood"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">台風が近づく。</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">避難情報が出るかもしれない夕方</text></g><g class="arrow"><path d="M246 122h14"/><path d="M255 117l5 5-5 5"/></g><g class="pnl pnl-wall" transform="translate(270,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="232" rx="14"/><rect class="pnl-tab" x="14" y="14" width="83" height="24" rx="12"/><text class="pnl-tablabel" x="55.5" y="30" text-anchor="middle">ぶつかる壁</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-question"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">避難所の場所は分かる。</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">そこまでの道が使えるかは分からない</text></g><g class="arrow"><path d="M516 122h14"/><path d="M525 117l5 5-5 5"/></g><g class="pnl pnl-wish" transform="translate(540,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="232" rx="14"/><rect class="pnl-tab" x="14" y="14" width="83" height="24" rx="12"/><text class="pnl-tablabel" x="55.5" y="30" text-anchor="middle">こうしたい</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-shelter"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">浸水深で経路を除外し、</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">「歩いて行ける避難所」だけを出す</text></g></svg><svg class="scene scene-v" viewBox="0 0 240 635" role="img" aria-label="困っている場面の3コマ図" xmlns="http://www.w3.org/2000/svg"><g class="pnl pnl-now" transform="translate(0,6)"><rect class="pnl-bg" x="0" y="0" width="240" height="185" rx="14"/><rect class="pnl-tab" x="14" y="14" width="44" height="24" rx="12"/><text class="pnl-tablabel" x="36.0" y="30" text-anchor="middle">いま</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-flood"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">台風が近づく。</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">避難情報が出るかもしれない夕方</text></g><g class="arrow"><path d="M120.0 199v14"/><path d="M115.0 208l5 5 5-5"/></g><g class="pnl pnl-wall" transform="translate(0,225)"><rect class="pnl-bg" x="0" y="0" width="240" height="185" rx="14"/><rect class="pnl-tab" x="14" y="14" width="83" height="24" rx="12"/><text class="pnl-tablabel" x="55.5" y="30" text-anchor="middle">ぶつかる壁</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-question"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">避難所の場所は分かる。</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">そこまでの道が使えるかは分からない</text></g><g class="arrow"><path d="M120.0 418v14"/><path d="M115.0 427l5 5 5-5"/></g><g class="pnl pnl-wish" transform="translate(0,444)"><rect class="pnl-bg" x="0" y="0" width="240" height="185" rx="14"/><rect class="pnl-tab" x="14" y="14" width="83" height="24" rx="12"/><text class="pnl-tablabel" x="55.5" y="30" text-anchor="middle">こうしたい</text><g class="pnl-icon" transform="translate(90.0,52)"><svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-shelter"/></svg></g><text class="pnl-text" x="120.0" y="138" text-anchor="middle">浸水深で経路を除外し、</text><text class="pnl-text" x="120.0" y="159" text-anchor="middle">「歩いて行ける避難所」だけを出す</text></g></svg></div>
   </section>
 
   <section class="block">
@@ -116,7 +120,7 @@
         <div class="feas-row"><span>データ充足度</span><span class="meter" role="img" aria-label="データ充足度: 4/5" title="データ充足度: 4/5"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></span><em>4/5</em></div>
         <div class="feas-row"><span>実装難易度</span><span class="meter" role="img" aria-label="実装難易度: 3/5" title="実装難易度: 3/5"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></span><em>3/5</em></div>
       </div>
-      <h4>足りないデータ（公開要望のたたき台）</h4>
+      <h3 class="subhead">足りないデータ（公開要望のたたき台）</h3>
       <ul class="missing"><li>浸水深ポリゴン（市のオープンデータには無い。県・国のデータを別途参照する必要がある）</li><li>避難所ごとの収容人数（面積は公開されているが人数は無い）</li><li>洪水時等における施設利用協定の締結先一覧</li></ul>
     </div>
   </section>
@@ -124,10 +128,11 @@
   <section class="block report">
     <h2>気づいたことがあれば</h2>
     <p class="sub">事実の誤り、足りない視点、書きぶりの改善など。このカード用のひな型が開きます。GitHub アカウントが必要です。</p>
-    <a class="gh-issue" href="https://github.com/code-collection-nagareyama/nagareyama-issues/issues/new?template=n-04-flood-shelter-reach.yml&amp;title=%5BN-04%5D%20" target="_blank" rel="noopener noreferrer">このカードへの気づきを起票する</a>
+    <a class="gh-issue" href="https://github.com/code-collection-nagareyama/nagareyama-issues/issues/new?template=n-04-flood-shelter-reach.yml&amp;title=%5BN-04%5D%20" target="_blank" rel="noopener noreferrer">このカードへの気づきを起票する<span class="vh">（新しいタブで開きます）</span></a>
   </section>
 
-  <nav class="prevnext"><a class="pn prev" href="school-route-safety.html"><span>← N-03</span>「横断歩道を渡れない子をよく見る」を、地点の情報にする</a><a class="pn next" href="individual-evacuation-plan.html"><span>N-05 →</span>名簿はある。個別避難計画がない</a></nav>
+  <nav class="prevnext" aria-label="前後のカード"><a class="pn prev" href="school-route-safety.html"><span>← N-03</span>「横断歩道を渡れない子をよく見る」を、地点の情報にする</a><a class="pn next" href="individual-evacuation-plan.html"><span>N-05 →</span>名簿はある。個別避難計画がない</a></nav>
+  <p class="backlink"><a href="../index.html">課題一覧にもどる</a></p>
 </article>
 
 </main>
@@ -135,6 +140,6 @@
   <p>出典: <a href="https://www.city.nagareyama.chiba.jp/opendata/1042063/1042065.html">流山市オープンデータカタログサイト</a>（259データセット）、流山市議会 会議録（2018〜2026年）、ながれやままちづくり達成度アンケート自由記述（13,561件）。</p>
   <p>本サイトの課題整理・活用アイデアは有志によるもので、流山市の見解ではありません。会議録の要約は機械処理を含みます。引用は原典を確認してください。</p>
 </footer>
-<script src="../assets/site.js"></script>
+<script src="../assets/site.js" defer></script>
 </body>
 </html>

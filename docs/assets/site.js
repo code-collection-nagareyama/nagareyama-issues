@@ -3,6 +3,11 @@
   var grid = document.getElementById('grid');
   if(!grid) return;
 
+  // 絞り込みは JS でしか動かない。動かせないときは出さない
+  // （押しても何も起きないチップが15個並ぶのを避ける）。
+  var filters = document.getElementById('filters');
+  if(filters) filters.hidden = false;
+
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
   var count = document.getElementById('count');
   var empty = document.getElementById('empty');

@@ -58,6 +58,23 @@ THEME_COLOR = {
     "環境": "#047857",
 }
 
+# 文字と、白文字をのせる背景に使う濃いほう。
+# THEME_COLOR をそのまま文字に使うと白地で 3.5〜4.4:1 にしかならず、
+# 点灯中のチップ（白文字）も 防災 で 3.55:1 と読みにくかった。
+# 線・アイコン・メーターは THEME_COLOR のまま（装飾なので 4.5:1 は不要）。
+THEME_INK = {
+    "移動・交通": "#245fe2",
+    "暮らし・商業": "#ab4f09",
+    "安全・道路": "#ca2323",
+    "防災": "#b74509",
+    "防災 × 福祉": "#7c3aed",
+    "子育て": "#c3236a",
+    "施設・行政": "#0e728d",
+    "財政": "#49760e",
+    "健康・救急": "#ca1a41",
+    "環境": "#047857",
+}
+
 # ---------------------------------------------------------------- icons
 # 48x48 のグリッドに線で描く。fill は none、stroke は currentColor。
 # シーン図とカードで共通に使うため <symbol> として1回だけ吐く。
@@ -419,7 +436,7 @@ def report_button(it, extra_class=""):
     return (
         f'<a class="{cls}" href="{esc(github_issue_url(it))}" '
         f'target="_blank" rel="noopener noreferrer">'
-        f"このカードへの気づきを起票する</a>"
+        f'このカードへの気づきを起票する<span class="vh">（新しいタブで開きます）</span></a>'
     )
 
 
@@ -491,15 +508,16 @@ def render_index(d):
         ' aria-pressed="true">すべて</button>'
     ) + "".join(
         f'<button type="button" class="chip" data-theme="{esc(t)}" aria-pressed="false"'
-        f' style="--c:{THEME_COLOR[t]}">{esc(t)}</button>'
+        f' style="--ci:{THEME_INK[t]}">{esc(t)}</button>'
         for t in themes
     )
     cards = []
     for it in d["issues"]:
         c = THEME_COLOR.get(it["theme"], "#555")
+        ci = THEME_INK.get(it["theme"], c)
         f = it["feasibility"]
         cards.append(f"""
-<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}">
+<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}; --ci:{ci}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}">
   <div class="card-head">
     <span class="card-id">{esc(it['id'])}</span>
     <span class="card-theme">{esc(it['theme'])}</span>
@@ -563,6 +581,7 @@ def render_index(d):
 <p class="empty" id="empty" hidden>えらんだテーマに当てはまるカードがありません。
   <button type="button" class="chip" id="empty-reset">すべて表示する</button></p>
 
+<h2 class="vh">課題カード一覧</h2>
 <section class="grid" id="grid">{''.join(cards)}</section>
 
 <section class="backlog">
@@ -576,6 +595,7 @@ def render_index(d):
 
 def render_issue(it, prev_it, next_it):
     c = THEME_COLOR.get(it["theme"], "#555")
+    ci = THEME_INK.get(it["theme"], c)
     f = it["feasibility"]
     p = it["persona"]
     pain = it["pain"]
@@ -630,8 +650,8 @@ def render_issue(it, prev_it, next_it):
         nav.append("<span></span>")
 
     body = f"""
-<article class="issue" style="--c:{c}">
-  <nav class="crumbs"><a href="../index.html">課題一覧</a> <span>/</span> {esc(it['id'])}</nav>
+<article class="issue" style="--c:{c}; --ci:{ci}">
+  <nav class="crumbs" aria-label="パンくず"><a href="../index.html">課題一覧</a> <span>/</span> {esc(it['id'])}</nav>
 
   <header class="issue-head">
     <span class="card-theme big">{esc(it['theme'])}</span>
@@ -714,7 +734,7 @@ def render_issue(it, prev_it, next_it):
         <div class="feas-row"><span>データ充足度</span>{meter(f['data'], label='データ充足度')}<em>{f['data']}/5</em></div>
         <div class="feas-row"><span>実装難易度</span>{meter(f['difficulty'], label='実装難易度')}<em>{f['difficulty']}/5</em></div>
       </div>
-      <h4>足りないデータ（公開要望のたたき台）</h4>
+      <h3 class="subhead">足りないデータ（公開要望のたたき台）</h3>
       <ul class="missing">{missing}</ul>
     </div>
   </section>
@@ -725,7 +745,8 @@ def render_issue(it, prev_it, next_it):
     {report_button(it)}
   </section>
 
-  <nav class="prevnext">{''.join(nav)}</nav>
+  <nav class="prevnext" aria-label="前後のカード">{''.join(nav)}</nav>
+  <p class="backlink"><a href="../index.html">課題一覧にもどる</a></p>
 </article>
 """
     return page(f"{it['id']} {it['title']} — {SITE_TITLE}", body, 1, it["catch"], nav="index")
@@ -768,7 +789,7 @@ def render_template_page(d):
 <section class="block">
   <h2>7つのブロック</h2>
   <table class="tpl">
-    <thead><tr><th></th><th>ブロック</th><th>わたしたちが書いたこと</th></tr></thead>
+    <thead><tr><th><span class="vh">番号</span></th><th>ブロック</th><th>わたしたちが書いたこと</th></tr></thead>
     <tbody>{rows}</tbody>
   </table>
 </section>
@@ -776,7 +797,7 @@ def render_template_page(d):
 <section class="block">
   <h2>3コマ図について</h2>
   <p class="sub">困っている場面は、すべて同じ3幕でそろえています。1コマ目で当事者のいまを出し、2コマ目で壁を一つに絞り、3コマ目でデータが効く形を示しました。絵は都度描き起こさず、共通のシンボルから選んでいます。</p>
-  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}">{scene_svg(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
+  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}; --ci:{THEME_INK[sample['theme']]}">{scene_svg(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
   <p class="sub">上は「{esc(sample['title'])}」のカードです。10枚すべてが、この骨格で書かれています。下は、3コマに使った共通のシンボルです。</p>
   <div class="iconset">
     {''.join(f'<span class="ic"><span>{use_icon(k, 28)}</span><span class="lbl">{esc(ICON_LABEL[k])}</span></span>' for k in ICONS)}
@@ -879,7 +900,7 @@ def render_sources(d):
 
 CSS = """
 :root{
-  --ink:#1f2a24; --ink-soft:#55645b; --dim:#78857d;
+  --ink:#1f2a24; --ink-soft:#55645b; --dim:#66716a;
   --paper:#f5f5f0; --panel:#ffffff; --line:#dcded6;
   --green:#2c6e49; --green-deep:#1d4f34; --green-pale:#eef4ea;
   --font-sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
@@ -961,21 +982,24 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:8px}
 .filter-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .filter-lbl{font-size:12px; color:var(--ink3); letter-spacing:.08em}
-.filter-lbl small{font-size:11px; letter-spacing:0; opacity:.8}
+.filter-lbl small{font-size:11px; letter-spacing:0}
 .chips{display:flex; flex-wrap:wrap; gap:6px}
 .chip{font:inherit; font-size:12.5px; line-height:1.4; min-height:32px; padding:6px 12px;
   border-radius:999px; cursor:pointer; display:inline-flex; align-items:center;
   -webkit-tap-highlight-color:transparent;
   border:1px solid var(--line); background:var(--panel); color:var(--ink2)}
 .chip:hover{border-color:var(--ink3)}
-.chip.on{background:var(--c,var(--accent)); border-color:var(--c,var(--accent)); color:#fff}
+.chip.on{background:var(--ci,var(--accent)); border-color:var(--ci,var(--accent)); color:#fff}
 .chip-all{font-weight:700; margin-right:4px}
-.chip-all.on{--c:var(--ink)}
+.chip-all.on{--ci:var(--ink)}
 .filter-count{margin:0 0 0 auto; font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
 .empty{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:28px 0 0; padding:18px;
   font-size:14px; color:var(--ink2); background:var(--panel);
   border:1px dashed var(--line); border-radius:12px}
 .empty[hidden]{display:none}
+
+.vh{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+  clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0}
 
 /* grid */
 .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr)); gap:14px; padding:28px 0}
@@ -985,9 +1009,9 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .card:hover{transform:translateY(-2px); border-color:var(--c)}
 .card[hidden]{display:none}
 .card-head{display:flex; align-items:center; gap:10px; padding:12px 16px 0}
-.card-id{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--c)}
-.card-theme{font-size:11.5px; padding:2px 9px; border-radius:999px; color:var(--c);
-  background:color-mix(in srgb, var(--c) 12%, transparent); border:1px solid color-mix(in srgb, var(--c) 30%, transparent)}
+.card-id{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--ci,var(--c))}
+.card-theme{font-size:11.5px; padding:2px 9px; border-radius:999px; color:var(--ci,var(--c));
+  background:color-mix(in srgb, var(--c) 12%, #fff); border:1px solid color-mix(in srgb, var(--c) 30%, transparent)}
 .card-theme.big{font-size:12.5px; padding:3px 12px; display:inline-block}
 .card-body{display:flex; gap:14px; padding:12px 16px 14px; flex:1}
 .card-ico{color:var(--c); flex:0 0 auto; opacity:.9}
@@ -1015,8 +1039,9 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .backlog-list span{font-size:12.5px; color:var(--ink2); line-height:1.7}
 
 /* issue page */
-.crumbs{font-size:12.5px; color:var(--ink3); padding:24px 0 0}
-.crumbs a{color:var(--ink2); text-decoration:none}
+.crumbs{font-size:12.5px; color:var(--ink3); padding:20px 0 0}
+.crumbs a{display:inline-block; padding:4px 2px; color:var(--ink2); text-decoration:underline;
+  text-underline-offset:3px}
 .crumbs a:hover{color:var(--accent)}
 .crumbs span{margin:0 6px}
 .issue{max-width:900px; margin:0 auto}
@@ -1039,7 +1064,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .block h2{display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:18px; font-weight:700}
 .block h2 .n{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
   border-radius:6px; background:var(--c,var(--accent)); color:#fff; font-size:12px; font-weight:700; flex:0 0 auto}
-.block h4{margin:22px 0 8px; font-size:13.5px; color:var(--ink2)}
+.block h3.subhead{margin:22px 0 8px; font-size:13.5px; font-weight:700; color:var(--ink2)}
 .block.two{display:grid; grid-template-columns:1fr 1fr; gap:40px}
 @media(max-width:760px){.block.two{grid-template-columns:1fr; gap:8px}}
 
@@ -1051,7 +1076,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .pain{display:grid; grid-template-columns:1fr 1fr; gap:1px; margin:14px 0 0;
   background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden}
 .pain>div{background:var(--panel); padding:14px 16px; min-width:0}
-.pain dt{font-size:11.5px; letter-spacing:.08em; color:var(--c); font-weight:700; margin-bottom:4px}
+.pain dt{font-size:11.5px; letter-spacing:.08em; color:var(--ci,var(--c)); font-weight:700; margin-bottom:4px}
 .pain dd{margin:0; font-size:13.5px; color:var(--ink2); line-height:1.8}
 @media(max-width:700px){.pain{grid-template-columns:1fr}}
 
@@ -1076,7 +1101,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   border:1px solid var(--line); border-radius:12px; overflow:hidden}
 @media(max-width:760px){.story{grid-template-columns:1fr}}
 .story-part{background:var(--panel); padding:13px 16px; font-size:13.5px; color:var(--ink); line-height:1.75}
-.story-k{display:block; font-size:11px; letter-spacing:.09em; color:var(--c); font-weight:700; margin-bottom:3px}
+.story-k{display:block; font-size:11px; letter-spacing:.09em; color:var(--ci,var(--c)); font-weight:700; margin-bottom:3px}
 
 /* evidence */
 .evidence{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:18px}
@@ -1098,7 +1123,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 /* flow */
 .flow{display:flex; align-items:stretch; gap:10px; flex-wrap:wrap}
 .flow-step{flex:1 1 220px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 15px}
-.flow-lbl{font-size:11px; letter-spacing:.09em; color:var(--c); font-weight:700; margin-bottom:8px}
+.flow-lbl{font-size:11px; letter-spacing:.09em; color:var(--ci,var(--c)); font-weight:700; margin-bottom:8px}
 .flow-chips{display:flex; flex-wrap:wrap; gap:5px}
 .flow-chip{font-size:11.5px; border:1px solid var(--line); border-radius:5px; padding:2px 7px; color:var(--ink2); line-height:1.6}
 .flow-form{font-size:14px; font-weight:700}
@@ -1117,6 +1142,10 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .feas-row em{font-style:normal; color:var(--ink3); font-size:12px}
 .feas-row .meter .dot{width:9px; height:9px}
 
+.backlink{margin:18px 0 0; text-align:center; font-size:13px}
+.backlink a{display:inline-block; padding:8px 16px; color:var(--accent); text-decoration:none;
+  border:1px solid var(--line); border-radius:999px; background:var(--panel)}
+.backlink a:hover{border-color:var(--accent)}
 .prevnext{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:32px 0 0; border-top:1px solid var(--line)}
 .pn{display:block; text-decoration:none; background:var(--panel); border:1px solid var(--line);
   border-radius:12px; padding:13px 16px; font-size:13.5px; line-height:1.6}
@@ -1148,8 +1177,8 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
   background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden}
 .usedlist li{background:var(--panel); padding:10px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px}
 .ds{flex:1 1 auto}
-.pill{font-size:11px; text-decoration:none; border:1px solid var(--line); border-radius:999px;
-  padding:1px 9px; color:var(--ink2)}
+.pill{display:inline-flex; align-items:center; min-height:24px; font-size:11px; text-decoration:none;
+  border:1px solid var(--line); border-radius:999px; padding:2px 10px; color:var(--ink2)}
 .pill:hover{border-color:var(--accent); color:var(--accent)}
 .notes{list-style:disc; padding-left:20px}
 .notes li{margin:6px 0}
@@ -1161,6 +1190,17 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
 }
 .foot p{margin:0 0 6px}
 .foot a{color:var(--green)}
+@media print{
+  .header,.skip,.filters,.gh-issue,.prevnext,.backlog,.empty{display:none}
+  body{background:#fff; color:#000}
+  main{padding:0; max-width:none}
+  a{color:#000}
+  .card,.block,.feas,.panel,.stat{break-inside:avoid; box-shadow:none}
+  .block h2{break-after:avoid}
+  .issue-head h1{font-size:20pt}
+  .crumbs a[href]::after{content:""}
+}
+
 @media(max-width:700px){
   .header{padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); gap:8px 12px}
   .brand{font-size:16px; flex-basis:100%; letter-spacing:.02em}

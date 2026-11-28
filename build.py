@@ -45,6 +45,9 @@ ISSUE_BLOCK_OPTIONS = [
 ]
 
 # テーマごとのアクセント色。カード・図・チップで共通に使う。
+FONT_CSS = ("https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700"
+            "&family=Zen+Old+Mincho:wght@600;700&display=swap")
+
 THEME_COLOR = {
     "移動・交通": "#2563eb",
     "暮らし・商業": "#b45309",
@@ -210,26 +213,47 @@ def use_icon(name, size=24, cls=""):
     )
 
 
-def scene_svg(panels, accent):
-    """困っているシーンの3コマ図。全カード同じ骨格で、アイコンと文だけが変わる。"""
-    W, H = 780, 244
-    pw, ph = 240, 232
-    xs = [0, 270, 540]
+def scene_svg(panels, accent, vertical=False):
+    """困っているシーンの3コマ図。全カード同じ骨格で、アイコンと文だけが変わる。
+
+    vertical=True は狭い画面用に縦へ積んだもの。横並びは最低640px要るため、
+    スマホでは図の中で横スクロールさせないと読めなかった。
+    """
+    pw = 240
+    gap = 34
+    rows = [wrap_jp(p["text"], per_line=14, max_lines=4) for p in panels[:3]]
+    if vertical:
+        # 縦積みでは、コマの高さを本文の行数に合わせる（横並びは3コマを
+        # そろえる必要があるが、縦は不要。そろえると下が大きく空く）
+        hs = [max(176, 138 + (len(ln) - 1) * 21 + 26) for ln in rows]
+        pos, y = [], 6
+        for h in hs:
+            pos.append((0, y))
+            y += h + gap
+        W, H = pw, y - gap + 6
+        cls = "scene scene-v"
+    else:
+        ph = 232
+        hs = [ph] * 3
+        W, H = 780, 244
+        pos = [(x, 6) for x in (0, 270, 540)]
+        cls = "scene scene-h"
     out = [
-        f'<svg class="scene" viewBox="0 0 {W} {H}" role="img" '
+        f'<svg class="{cls}" viewBox="0 0 {W} {H}" role="img" '
         f'aria-label="困っている場面の3コマ図" xmlns="http://www.w3.org/2000/svg">'
     ]
     for i, p in enumerate(panels[:3]):
-        x = xs[i]
+        x, y = pos[i]
         label, kind = STAGES[i]
-        out.append(f'<g class="pnl pnl-{kind}" transform="translate({x},6)">')
+        out.append(f'<g class="pnl pnl-{kind}" transform="translate({x},{y})">')
+        ph = hs[i]
         out.append(f'<rect class="pnl-bg" x="0" y="0" width="{pw}" height="{ph}" rx="14"/>')
         out.append(f'<rect class="pnl-tab" x="14" y="14" width="{len(label)*13+18}" height="24" rx="12"/>')
         out.append(f'<text class="pnl-tablabel" x="{14+ (len(label)*13+18)/2}" y="30" text-anchor="middle">{esc(label)}</text>')
         out.append(f'<g class="pnl-icon" transform="translate({pw/2-30},52)">')
         out.append(f'<svg x="0" y="0" width="60" height="60" viewBox="0 0 48 48"><use href="#i-{p["icon"] if p["icon"] in ICONS else "question"}"/></svg>')
         out.append("</g>")
-        lines = wrap_jp(p["text"], per_line=14, max_lines=4)
+        lines = rows[i]
         y0 = 138
         for j, ln in enumerate(lines):
             out.append(
@@ -237,13 +261,25 @@ def scene_svg(panels, accent):
             )
         out.append("</g>")
         if i < 2:
-            ax = xs[i] + pw + 6
-            out.append(
-                f'<g class="arrow"><path d="M{ax} 122h14"/>'
-                f'<path d="M{ax+9} 117l5 5-5 5"/></g>'
-            )
+            if vertical:
+                ay = y + ph + 8
+                out.append(
+                    f'<g class="arrow"><path d="M{pw/2} {ay}v14"/>'
+                    f'<path d="M{pw/2-5} {ay+9}l5 5 5-5"/></g>'
+                )
+            else:
+                ax = x + pw + 6
+                out.append(
+                    f'<g class="arrow"><path d="M{ax} 122h14"/>'
+                    f'<path d="M{ax+9} 117l5 5-5 5"/></g>'
+                )
     out.append("</svg>")
     return "".join(out)
+
+
+def scene_both(panels, accent):
+    """広い画面は横並び、狭い画面は縦積み。CSS でどちらか一方だけを出す。"""
+    return scene_svg(panels, accent) + scene_svg(panels, accent, vertical=True)
 
 
 def yq(s):
@@ -466,7 +502,10 @@ def page(title, body, css_depth=0, desc="", nav="index"):
 <meta name="description" content="{esc(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<!-- 外部フォントの取得が遅い・塞がれている回線でも本文を先に出す。
+     端末のゴシックで組まれたあと、届いた時点で差し替わる。 -->
+<link href="{FONT_CSS}" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="{FONT_CSS}" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BE%3C/text%3E%3C/svg%3E">
 </head>
@@ -488,7 +527,7 @@ def page(title, body, css_depth=0, desc="", nav="index"):
   <p>出典: <a href="https://www.city.nagareyama.chiba.jp/opendata/1042063/1042065.html">流山市オープンデータカタログサイト</a>（259データセット）、流山市議会 会議録（2018〜2026年）、ながれやままちづくり達成度アンケート自由記述（13,561件）。</p>
   <p>本サイトの課題整理・活用アイデアは有志によるもので、流山市の見解ではありません。会議録の要約は機械処理を含みます。引用は原典を確認してください。</p>
 </footer>
-<script src="{up}assets/site.js"></script>
+<script src="{up}assets/site.js" defer></script>
 </body>
 </html>
 """
@@ -517,7 +556,7 @@ def render_index(d):
         ci = THEME_INK.get(it["theme"], c)
         f = it["feasibility"]
         cards.append(f"""
-<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}; --ci:{ci}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}">
+<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}; --ci:{ci}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}" aria-labelledby="lbl-{esc(it['id'])}">
   <div class="card-head">
     <span class="card-id">{esc(it['id'])}</span>
     <span class="card-theme">{esc(it['theme'])}</span>
@@ -525,7 +564,7 @@ def render_index(d):
   <div class="card-body">
     <span class="card-ico">{use_icon(it['persona'].get('icon','question'), 34)}</span>
     <div>
-      <h3>{esc(it['title'])}</h3>
+      <h3 id="lbl-{esc(it['id'])}">{esc(it['title'])}</h3>
       <p class="card-catch">{esc(it['catch'])}</p>
     </div>
   </div>
@@ -562,7 +601,7 @@ def render_index(d):
   <div class="stats">{ctx}</div>
 </section>
 
-<section class="filters" aria-label="絞り込みと並び替え">
+<section class="filters" aria-label="絞り込みと並び替え" id="filters" hidden>
   <div class="filter-row">
     <span class="filter-lbl" id="lbl-theme">テーマ <small>複数選べます</small></span>
     <div class="chips" role="group" aria-labelledby="lbl-theme">{chips}</div>
@@ -679,7 +718,7 @@ def render_issue(it, prev_it, next_it):
 
   <section class="block">
     <h2><span class="n">2</span>困っている場面</h2>
-    <div class="scene-wrap">{scene_svg(it['scene']['panels'], c)}</div>
+    <div class="scene-wrap">{scene_both(it['scene']['panels'], c)}</div>
   </section>
 
   <section class="block">
@@ -797,7 +836,7 @@ def render_template_page(d):
 <section class="block">
   <h2>3コマ図について</h2>
   <p class="sub">困っている場面は、すべて同じ3幕でそろえています。1コマ目で当事者のいまを出し、2コマ目で壁を一つに絞り、3コマ目でデータが効く形を示しました。絵は都度描き起こさず、共通のシンボルから選んでいます。</p>
-  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}; --ci:{THEME_INK[sample['theme']]}">{scene_svg(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
+  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}; --ci:{THEME_INK[sample['theme']]}">{scene_both(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
   <p class="sub">上は「{esc(sample['title'])}」のカードです。10枚すべてが、この骨格で書かれています。下は、3コマに使った共通のシンボルです。</p>
   <div class="iconset">
     {''.join(f'<span class="ic"><span>{use_icon(k, 28)}</span><span class="lbl">{esc(ICON_LABEL[k])}</span></span>' for k in ICONS)}
@@ -980,6 +1019,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 /* filters */
 .filters{display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; padding:18px 0 22px;
   border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:8px}
+.filters[hidden]{display:none}
 .filter-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .filter-lbl{font-size:12px; color:var(--ink3); letter-spacing:.08em}
 .filter-lbl small{font-size:11px; letter-spacing:0}
@@ -1082,7 +1122,16 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 
 /* scene svg */
 .scene-wrap{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; overflow-x:auto; -webkit-overflow-scrolling:touch}
-.scene{width:100%; min-width:640px; height:auto; display:block}
+.scene{width:100%; height:auto; display:block}
+.scene-h{min-width:640px}
+.scene-v{display:none; max-width:300px; margin-inline:auto}
+/* 横並びは本体640px＋余白が要る。入らない幅では縦積みに切り替え、
+   図の中を横スクロールさせない（スマホでは実効10px まで縮んでいた）。 */
+@media(max-width:719px){
+  .scene-h{display:none}
+  .scene-v{display:block}
+  .scene-wrap{overflow-x:visible}
+}
 .scene{--sc:var(--c,var(--accent))}
 .scene .pnl-bg{fill:color-mix(in srgb, var(--sc) 5%, var(--panel)); stroke:var(--line)}
 .scene .pnl-wall .pnl-bg{fill:color-mix(in srgb, var(--sc) 10%, var(--panel)); stroke:color-mix(in srgb,var(--sc) 35%,transparent); stroke-dasharray:5 4}
@@ -1231,6 +1280,11 @@ JS = """
 (function(){
   var grid = document.getElementById('grid');
   if(!grid) return;
+
+  // 絞り込みは JS でしか動かない。動かせないときは出さない
+  // （押しても何も起きないチップが15個並ぶのを避ける）。
+  var filters = document.getElementById('filters');
+  if(filters) filters.hidden = false;
 
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
   var count = document.getElementById('count');

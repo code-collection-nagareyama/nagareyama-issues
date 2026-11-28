@@ -7,7 +7,10 @@
 <meta name="description" content="流山市のオープンデータと市議会の議論から、想定される社会課題">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<!-- 外部フォントの取得が遅い・塞がれている回線でも本文を先に出す。
+     端末のゴシックで組まれたあと、届いた時点で差し替わる。 -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BE%3C/text%3E%3C/svg%3E">
 </head>
@@ -38,7 +41,7 @@
   <div class="stats"><div class="stat"><div class="stat-v">16.4万 → 21.6万</div><div class="stat-l">人口</div><div class="stat-n">2011年 → 2026年（住民基本台帳）</div></div><div class="stat"><div class="stat-v">1.38万 → 2.94万</div><div class="stat-l">75歳以上</div><div class="stat-n">同期間で2.1倍。総人口比 8.4% → 13.6%</div></div><div class="stat"><div class="stat-v">13.8% → 16.1%</div><div class="stat-l">0〜14歳</div><div class="stat-n">子どもの割合は増えている。両方が同時に起きている</div></div><div class="stat"><div class="stat-v">202億 → 433億</div><div class="stat-l">民生費</div><div class="stat-n">一般会計歳出決算 H27 → R6</div></div></div>
 </section>
 
-<section class="filters" aria-label="絞り込みと並び替え">
+<section class="filters" aria-label="絞り込みと並び替え" id="filters" hidden>
   <div class="filter-row">
     <span class="filter-lbl" id="lbl-theme">テーマ <small>複数選べます</small></span>
     <div class="chips" role="group" aria-labelledby="lbl-theme"><button type="button" class="chip chip-all on" data-all="1" aria-pressed="true">すべて</button><button type="button" class="chip" data-theme="移動・交通" aria-pressed="false" style="--ci:#245fe2">移動・交通</button><button type="button" class="chip" data-theme="暮らし・商業" aria-pressed="false" style="--ci:#ab4f09">暮らし・商業</button><button type="button" class="chip" data-theme="安全・道路" aria-pressed="false" style="--ci:#ca2323">安全・道路</button><button type="button" class="chip" data-theme="防災" aria-pressed="false" style="--ci:#b74509">防災</button><button type="button" class="chip" data-theme="防災 × 福祉" aria-pressed="false" style="--ci:#7c3aed">防災 × 福祉</button><button type="button" class="chip" data-theme="子育て" aria-pressed="false" style="--ci:#c3236a">子育て</button><button type="button" class="chip" data-theme="施設・行政" aria-pressed="false" style="--ci:#0e728d">施設・行政</button><button type="button" class="chip" data-theme="財政" aria-pressed="false" style="--ci:#49760e">財政</button><button type="button" class="chip" data-theme="健康・救急" aria-pressed="false" style="--ci:#ca1a41">健康・救急</button><button type="button" class="chip" data-theme="環境" aria-pressed="false" style="--ci:#047857">環境</button></div>
@@ -59,7 +62,7 @@
 
 <h2 class="vh">課題カード一覧</h2>
 <section class="grid" id="grid">
-<a class="card" href="issues/bus-blank-area.html" style="--c:#2563eb; --ci:#245fe2" data-theme="移動・交通" data-data="4" data-diff="3">
+<a class="card" href="issues/bus-blank-area.html" style="--c:#2563eb; --ci:#245fe2" data-theme="移動・交通" data-data="4" data-diff="3" aria-labelledby="lbl-N-01">
   <div class="card-head">
     <span class="card-id">N-01</span>
     <span class="card-theme">移動・交通</span>
@@ -67,7 +70,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-elder"/></svg></span>
     <div>
-      <h3>免許を返した日から、通院が遠くなる</h3>
+      <h3 id="lbl-N-01">免許を返した日から、通院が遠くなる</h3>
       <p class="card-catch">市内を150mメッシュで区切ると、45.6%のマスが最寄りのバス停まで500m以上ある。75歳以上は15年で2.1倍になった。</p>
     </div>
   </div>
@@ -83,7 +86,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/shopping-access.html" style="--c:#b45309; --ci:#ab4f09" data-theme="暮らし・商業" data-data="3" data-diff="2">
+<a class="card" href="issues/shopping-access.html" style="--c:#b45309; --ci:#ab4f09" data-theme="暮らし・商業" data-data="3" data-diff="2" aria-labelledby="lbl-N-02">
   <div class="card-head">
     <span class="card-id">N-02</span>
     <span class="card-theme">暮らし・商業</span>
@@ -91,7 +94,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-basket"/></svg></span>
     <div>
-      <h3>「配達してくれる店」は表にあるのに、地図がない</h3>
+      <h3 id="lbl-N-02">「配達してくれる店」は表にあるのに、地図がない</h3>
       <p class="card-catch">買い物支援協力店は55件。宅配・配達・送迎の有無まで表になっているのに、公開形式がExcelの一覧表のため、自分の家から近い店を探せない。</p>
     </div>
   </div>
@@ -107,7 +110,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/school-route-safety.html" style="--c:#dc2626; --ci:#ca2323" data-theme="安全・道路" data-data="2" data-diff="3">
+<a class="card" href="issues/school-route-safety.html" style="--c:#dc2626; --ci:#ca2323" data-theme="安全・道路" data-data="2" data-diff="3" aria-labelledby="lbl-N-03">
   <div class="card-head">
     <span class="card-id">N-03</span>
     <span class="card-theme">安全・道路</span>
@@ -115,7 +118,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-parentchild"/></svg></span>
     <div>
-      <h3>「横断歩道を渡れない子をよく見る」を、地点の情報にする</h3>
+      <h3 id="lbl-N-03">「横断歩道を渡れない子をよく見る」を、地点の情報にする</h3>
       <p class="card-catch">まちづくり達成度アンケートの自由記述13,561件のうち、道路に触れたものが747件、歩道が322件、通学が114件。声はあるが、どの交差点のことかが残っていない。</p>
     </div>
   </div>
@@ -131,7 +134,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/flood-shelter-reach.html" style="--c:#ea580c; --ci:#b74509" data-theme="防災" data-data="4" data-diff="3">
+<a class="card" href="issues/flood-shelter-reach.html" style="--c:#ea580c; --ci:#b74509" data-theme="防災" data-data="4" data-diff="3" aria-labelledby="lbl-N-04">
   <div class="card-head">
     <span class="card-id">N-04</span>
     <span class="card-theme">防災</span>
@@ -139,7 +142,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-flood"/></svg></span>
     <div>
-      <h3>浸水したとき、その避難所まで歩いて行けるのか</h3>
+      <h3 id="lbl-N-04">浸水したとき、その避難所まで歩いて行けるのか</h3>
       <p class="card-catch">指定避難所・避難場所は87件、緯度経度つきで公開されている。一方で洪水ハザードマップは200年に1度から1,000年程度に1度の想定へ見直され、浸水域は広がった。両者を重ねた「実際に到達できる避難所」の情報がない。</p>
     </div>
   </div>
@@ -155,7 +158,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/individual-evacuation-plan.html" style="--c:#7c3aed; --ci:#7c3aed" data-theme="防災 × 福祉" data-data="3" data-diff="4">
+<a class="card" href="issues/individual-evacuation-plan.html" style="--c:#7c3aed; --ci:#7c3aed" data-theme="防災 × 福祉" data-data="3" data-diff="4" aria-labelledby="lbl-N-05">
   <div class="card-head">
     <span class="card-id">N-05</span>
     <span class="card-theme">防災 × 福祉</span>
@@ -163,7 +166,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-people"/></svg></span>
     <div>
-      <h3>名簿はある。個別避難計画がない</h3>
+      <h3 id="lbl-N-05">名簿はある。個別避難計画がない</h3>
       <p class="card-catch">議会で「作成が進んでいない」と繰り返し指摘されてきた。誰から作るかの優先順位を、公開データだけで組み立てられないか。</p>
     </div>
   </div>
@@ -179,7 +182,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/childcare-matching.html" style="--c:#db2777; --ci:#c3236a" data-theme="子育て" data-data="3" data-diff="3">
+<a class="card" href="issues/childcare-matching.html" style="--c:#db2777; --ci:#c3236a" data-theme="子育て" data-data="3" data-diff="3" aria-labelledby="lbl-N-06">
   <div class="card-head">
     <span class="card-id">N-06</span>
     <span class="card-theme">子育て</span>
@@ -187,7 +190,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-parentchild"/></svg></span>
     <div>
-      <h3>待機児童ゼロのあとに残った、「入りたい園に入れない」</h3>
+      <h3 id="lbl-N-06">待機児童ゼロのあとに残った、「入りたい園に入れない」</h3>
       <p class="card-catch">令和3年4月1日時点で国基準の待機児童はゼロになった。認可保育施設は123行分公開されている。それでも、通勤経路の途中にあって空きのある園を探す手段がない。</p>
     </div>
   </div>
@@ -203,7 +206,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/facility-availability.html" style="--c:#0e7490; --ci:#0e728d" data-theme="施設・行政" data-data="4" data-diff="2">
+<a class="card" href="issues/facility-availability.html" style="--c:#0e7490; --ci:#0e728d" data-theme="施設・行政" data-data="4" data-diff="2" aria-labelledby="lbl-N-07">
   <div class="card-head">
     <span class="card-id">N-07</span>
     <span class="card-theme">施設・行政</span>
@@ -211,7 +214,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-building"/></svg></span>
     <div>
-      <h3>「バドミントンができる部屋」を探せない</h3>
+      <h3 id="lbl-N-07">「バドミントンができる部屋」を探せない</h3>
       <p class="card-catch">216施設・270部屋分の利用可能種目まで、すでに公開されている。足りないのは「いつ空いているか」だけ。</p>
     </div>
   </div>
@@ -227,7 +230,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/budget-explorer.html" style="--c:#4d7c0f; --ci:#49760e" data-theme="財政" data-data="5" data-diff="3">
+<a class="card" href="issues/budget-explorer.html" style="--c:#4d7c0f; --ci:#49760e" data-theme="財政" data-data="5" data-diff="3" aria-labelledby="lbl-N-08">
   <div class="card-head">
     <span class="card-id">N-08</span>
     <span class="card-theme">財政</span>
@@ -235,7 +238,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-coin"/></svg></span>
     <div>
-      <h3>民生費は10年で202億から433億へ。増えた分は何に使われたのか</h3>
+      <h3 id="lbl-N-08">民生費は10年で202億から433億へ。増えた分は何に使われたのか</h3>
       <p class="card-catch">一般会計歳出決算は平成27年度から令和6年度まで款別に公開され、決算カードは平成20年度分まで遡れる。それでも「款別」の粒度で止まり、事業まで下りられない。</p>
     </div>
   </div>
@@ -251,7 +254,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/aed-when-open.html" style="--c:#e11d48; --ci:#ca1a41" data-theme="健康・救急" data-data="4" data-diff="2">
+<a class="card" href="issues/aed-when-open.html" style="--c:#e11d48; --ci:#ca1a41" data-theme="健康・救急" data-data="4" data-diff="2" aria-labelledby="lbl-N-09">
   <div class="card-head">
     <span class="card-id">N-09</span>
     <span class="card-theme">健康・救急</span>
@@ -259,7 +262,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-heart"/></svg></span>
     <div>
-      <h3>夜10時に使えるAEDは、何台あるのか</h3>
+      <h3 id="lbl-N-09">夜10時に使えるAEDは、何台あるのか</h3>
       <p class="card-catch">AED設置場所193件には「使用可能な曜日」「使用不可日」「使用可能な時間帯」まで書かれている。救急出動は年10,894件、うち急病が7,445件。</p>
     </div>
   </div>
@@ -275,7 +278,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/waste-calendar.html" style="--c:#047857; --ci:#047857" data-theme="環境" data-data="5" data-diff="1">
+<a class="card" href="issues/waste-calendar.html" style="--c:#047857; --ci:#047857" data-theme="環境" data-data="5" data-diff="1" aria-labelledby="lbl-N-10">
   <div class="card-head">
     <span class="card-id">N-10</span>
     <span class="card-theme">環境</span>
@@ -283,7 +286,7 @@
   <div class="card-body">
     <span class="card-ico"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-trash"/></svg></span>
     <div>
-      <h3>収集曜日は142地域分ある。それでも「今日は何のごみか」が分からない</h3>
+      <h3 id="lbl-N-10">収集曜日は142地域分ある。それでも「今日は何のごみか」が分からない</h3>
       <p class="card-catch">ごみの収集曜日は142行、5区分（燃やすごみ／容器包装プラスチック類／燃やさないごみ／ペットボトル／有害危険ごみ）で公開済み。一方でごみ出し支援は集積所約5,700か所規模で運用されている。</p>
     </div>
   </div>
@@ -311,6 +314,6 @@
   <p>出典: <a href="https://www.city.nagareyama.chiba.jp/opendata/1042063/1042065.html">流山市オープンデータカタログサイト</a>（259データセット）、流山市議会 会議録（2018〜2026年）、ながれやままちづくり達成度アンケート自由記述（13,561件）。</p>
   <p>本サイトの課題整理・活用アイデアは有志によるもので、流山市の見解ではありません。会議録の要約は機械処理を含みます。引用は原典を確認してください。</p>
 </footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
   var grid = document.getElementById('grid');
   if(!grid) return;
 
-  // 絞り込みは JS でしか動かない。動かせないときは出さない
-  // （押しても何も起きないチップが15個並ぶのを避ける）。
+  // 絞り込みは JS でしか動かない。JS が動かない環境では出さない。
+  // 押しても何も起きないチップが15個並ぶのを避ける。
   var filters = document.getElementById('filters');
   if(filters) filters.hidden = false;
 
@@ -37,8 +37,8 @@
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
-  // チップの点灯状態を、いまの選択からそのまま描き直す。
-  // 「すべて」はテーマ未選択のときに点灯する = 押せば解除できることが一目で分かる。
+  // いまの選択をもとに、チップの点灯状態を描き直す。
+  // 「すべて」はテーマを選んでいないときに点灯する。押せば解除できることが、そこで分かる。
   function paint(){
     themeBtns.forEach(function(b){ press(b, active.has(b.dataset.theme)); });
     press(allBtn, active.size === 0);
@@ -71,8 +71,9 @@
 
   function sync(){ paint(); apply(); }
 
-  // 絞り込みと並び替えを URL に残す。共有・再読み込み・詳細ページからの戻りで復元できる。
-  // replaceState なので、戻るボタンがチップ1つずつ巻き戻ることはない。
+  // 絞り込みと並び替えを URL に残す。共有したとき、再読み込みしたとき、
+  // 詳細ページから戻ったときに復元できる。replaceState を使うので、
+  // 戻るボタンを押してもチップ1つずつは戻らない。
   function toUrl(){
     var parts = [];
     if(active.size) parts.push('theme=' + encodeURIComponent(Array.from(active).join('|')));
@@ -136,7 +137,7 @@
     });
   });
 
-  // #main のようなページ内アンカーでは状態を読み直さない（絞り込みを消さない）
+  // 絞り込みを消さないよう、#main のようなページ内アンカーでは状態を読み直さない
   function isStateHash(){
     var h = location.hash.replace(/^#/, '');
     return h === '' || h.indexOf('=') !== -1;

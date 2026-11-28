@@ -21,6 +21,8 @@ OUT = os.path.join(ROOT, "docs")
 SITE_TITLE = "Nagareyama Issues"
 SITE_BRAND = "Nagareyama Issues"
 SITE_TAGLINE = "データをもとに描きだした課題"
+UDC_URL = "https://urbandata-challenge.jp/udc2026_entry"
+UDC_LABEL = "アーバンデータチャレンジ2026 ／ SSoT for Nagareyama Team"
 GITHUB_REPO = "code-collection-nagareyama/nagareyama-issues"
 SITE_ORIGIN = "https://nagareyama-issues.pages.dev"
 ISSUE_TEMPLATE_DIR = os.path.join(ROOT, ".github", "ISSUE_TEMPLATE")
@@ -43,9 +45,6 @@ ISSUE_BLOCK_OPTIONS = [
     "6. どう測るか",
     "7. 実現度と足りないデータ",
 ]
-
-FONT_CSS = ("https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700"
-            "&family=Zen+Old+Mincho:wght@600;700&display=swap")
 
 # テーマの並び順を決めるためだけの一覧。
 # 以前はテーマごとに色を割り当てていたが、1テーマにつきカードは1枚で、
@@ -486,32 +485,42 @@ def page(title, body, css_depth=0, desc="", nav="index"):
 <meta name="color-scheme" content="light dark">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 外部フォントの取得が遅い回線や、塞がれている回線でも、本文を先に出す。
-     端末のゴシックで組まれたあと、フォントが届いた時点で差し替わる。 -->
-<link href="{FONT_CSS}" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
-<noscript><link href="{FONT_CSS}" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BE%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 {icon_defs()}
 <a class="skip" href="#main">本文へ移動</a>
-<header class="header">
-  <a class="brand" href="{up}index.html">{SITE_BRAND}<small>{SITE_TAGLINE}</small></a>
-  <nav class="nav" aria-label="メインメニュー">
-    {nav_link("課題一覧", up + "index.html", nav, "index")}
-    {nav_link("テンプレート", up + "template.html", nav, "template")}
-    {nav_link("データ出典", up + "sources.html", nav, "sources")}
-  </nav>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="{up}index.html">{SITE_BRAND}</a>
+    <nav class="nav" aria-label="サイト内のリンク">
+      {nav_link("課題一覧", up + "index.html", nav, "index")}
+      {nav_link("テンプレート", up + "template.html", nav, "template")}
+      {nav_link("データ出典", up + "sources.html", nav, "sources")}
+    </nav>
+  </div>
 </header>
 <main id="main" tabindex="-1">
 {body}
 </main>
-<footer class="foot">
-  <p>出典: <a href="https://www.city.nagareyama.chiba.jp/opendata/1042063/1042065.html">流山市オープンデータカタログサイト</a>（259データセット）、流山市議会 会議録（2018〜2026年）、ながれやままちづくり達成度アンケート自由記述（13,561件）。</p>
-  <p>本サイトの課題整理・活用アイデアは有志によるもので、流山市の見解ではありません。会議録の要約は機械処理を含みます。引用は原典を確認してください。</p>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-title">{SITE_BRAND}</p>
+      <p>開発・運営：SSoT for Nagareyama Team<br>
+        <a href="{UDC_URL}" target="_blank" rel="noopener noreferrer">アーバンデータチャレンジ2026</a> の取り組みとして開発</p>
+      <ul class="footer-links">
+        <li><a href="{up}template.html">テンプレート</a></li>
+        <li><a href="{up}sources.html">データ出典</a></li>
+        <li><a href="https://github.com/{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">GitHub リポジトリ</a></li>
+      </ul>
+    </div>
+    <div class="footer-small">
+      <p>出典：<a href="https://www.city.nagareyama.chiba.jp/opendata/1042063/1042065.html" target="_blank" rel="noopener noreferrer">流山市オープンデータカタログサイト</a>（259データセット）、流山市議会 会議録（2018〜2026年）、ながれやままちづくり達成度アンケート自由記述（13,561件）をもとに、SSoT for Nagareyama Team が加工して作成</p>
+      <p>本サイトは流山市・流山市議会の公式サイトではありません。課題の整理と活用のアイデアは SSoT for Nagareyama Team によるもので、流山市の見解ではありません。会議録の要約は機械処理を含みます。引用は原典を確認してください。</p>
+    </div>
+  </div>
 </footer>
 <script src="{up}assets/site.js" defer></script>
 </body>
@@ -572,7 +581,7 @@ def render_index(d):
 
     body = f"""
 <section class="hero">
-  <p class="kicker">流山市 オープンデータ × 市議会の議論</p>
+  <p class="kicker">{UDC_LABEL}</p>
   <h1>{esc(m['subtitle'])}</h1>
   <p class="lede">
     市が公開している{m['counts']['datasets']}データセット（{m['counts']['files']}ファイル・{esc(m['counts']['bytes_label'])}）と、
@@ -581,6 +590,11 @@ def render_index(d):
     すべてのカードは<a href="template.html">同じスキーム</a>に沿っています。
     読んで気づいたことは、各カードのページから GitHub Issue に起票できます。
     GitHub の <a href="{esc(github_issue_chooser_url())}">New issue</a> からも、カードごとのひな型を選べます。
+  </p>
+  <p class="lede note">
+    <a href="{UDC_URL}" target="_blank" rel="noopener noreferrer">アーバンデータチャレンジ2026</a>
+    の取り組みとして、SSoT for Nagareyama Team が開発・運営しています。
+    アーバンデータチャレンジは、自治体などが公開するデータを使って地域の課題に取り組む作品を募るコンテストです。
   </p>
   <div class="stats">{ctx}</div>
 </section>
@@ -613,7 +627,12 @@ def render_index(d):
   <ul class="backlog-list">{backlog}</ul>
 </section>
 """
-    return page(f"{SITE_TITLE} — {m['subtitle']}", body, 0, m["subtitle"], nav="index")
+    desc = (
+        f"{m['subtitle']}。流山市のオープンデータと市議会の議論を突き合わせ、"
+        "想定される社会課題を10枚のカードに整理しました。"
+        "アーバンデータチャレンジ2026の取り組みとして SSoT for Nagareyama Team が開発しました。"
+    )
+    return page(f"{SITE_TITLE} — {m['subtitle']}", body, 0, desc, nav="index")
 
 
 def render_issue(it, prev_it, next_it):
@@ -797,7 +816,7 @@ def render_template_page(d):
     )
     body = f"""
 <section class="hero narrow">
-  <p class="kicker">このサイトの枠組み</p>
+  <p class="kicker">{UDC_LABEL}</p>
   <h1>社会課題を、一定のスキームで描き出す</h1>
   <p class="lede">
     わたしたちは、オープンデータと市議会の議論、市民の声を突き合わせたうえで、
@@ -862,7 +881,7 @@ def render_sources(d):
     )
     body = f"""
 <section class="hero narrow">
-  <p class="kicker">出典と、その扱い方</p>
+  <p class="kicker">{UDC_LABEL}</p>
   <h1>何を読んで、何を読んでいないか</h1>
   <p class="lede">
     このサイトの根拠は3系統です。それぞれ性質が違うので、混ぜずに分けて記載しています。
@@ -921,17 +940,19 @@ def render_sources(d):
 
 CSS = """
 :root{
-  --ink:#1f2a24; --ink-soft:#55645b; --dim:#66716a;
-  --paper:#f5f5f0; --panel:#ffffff; --line:#dcded6;
-  --green:#2c6e49; --green-deep:#1d4f34; --green-pale:#eef4ea;
-  --font-sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
-  --font-serif:'Zen Old Mincho','Hiragino Mincho ProN',serif;
+  /* 流山市ビジュアルアイデンティティガイドラインのカラーパレット（緑・深緑）。
+     「流山の議会とオープンデータを、AIで調べる・作る」と同じ値を使う。
+     白文字をのせる面は --green-deep にする。--green に白を置くと 3.4:1 にしかならない。 */
+  --green:#309d62; --green-deep:#166043; --green-soft:#eef6f1;
+  --ink:#1c2420; --ink-soft:#4b5650; --dim:#68726c;
+  --paper:#f6f8f7; --panel:#ffffff; --line:#dfe5e1;
+  --font-sans:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
   --bg:var(--paper); --ink2:var(--ink-soft); --ink3:var(--dim);
-  --line2:#eceee6; --accent:var(--green); --code:#eef4ea;
+  --line2:#eaefec; --accent:var(--green-deep); --code:var(--green-soft);
   /* 色のついた面にのせる文字、ボタンの地、大見出しの色。暗い配色では値を入れ替える */
-  --on-fg:#fff; --btn-bg:var(--green-deep); --title:var(--green-deep);
+  --on-fg:#fff; --btn-bg:var(--green-deep); --btn-bg-hover:#0f4a33; --title:var(--green-deep);
 
-  --shadow:0 1px 2px rgba(31,42,36,.05), 0 8px 24px -16px rgba(31,42,36,.22);
+  --shadow:0 1px 2px rgba(28,36,32,.05), 0 8px 24px -16px rgba(28,36,32,.20);
   --maxw:1120px;
   color-scheme:light;
 }
@@ -942,8 +963,9 @@ CSS = """
     color-scheme:dark;
     --ink:#e9ede9; --ink-soft:#b6c0b9; --dim:#8d9a93;
     --paper:#121614; --panel:#1a201d; --line:#333c38; --line2:#262e2a;
-    --green:#7fc49a; --green-pale:#1e2a23; --code:#1e2a23;
-    --on-fg:#10150f; --btn-bg:#2f7d55; --title:#cfe6d8;
+    --green:#7fc49a; --green-soft:#1e2a23; --code:#1e2a23;
+    --accent:var(--green); --on-fg:#10150f; --btn-bg:#2f7d55; --btn-bg-hover:#3a9467;
+    --title:#cfe6d8;
     --shadow:0 1px 2px rgba(0,0,0,.40), 0 8px 24px -16px rgba(0,0,0,.65);
   }
 }
@@ -954,7 +976,7 @@ html{-webkit-text-size-adjust:100%}
 /* キーボードのフォーカス表示 */
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
   outline:2px solid var(--accent); outline-offset:2px}
-.header a:focus-visible{outline-color:#fff; outline-offset:1px}
+.site-header a:focus-visible,.site-footer a:focus-visible{outline-color:#fff; outline-offset:2px}
 .card:focus-visible{outline-offset:3px}
 main:focus{outline:none}
 .skip{position:absolute; top:0; left:-9999px; z-index:60; padding:10px 16px;
@@ -969,42 +991,42 @@ main:focus{outline:none}
 body{
   margin:0; background:var(--paper); color:var(--ink);
   font-family:var(--font-sans);
-  font-size:15px; line-height:1.75;
+  font-size:16px; line-height:1.85; -webkit-font-smoothing:antialiased;
   overflow-wrap:break-word; word-break:normal; line-break:auto;
 }
-a{color:var(--green)}
+a{color:var(--accent); text-underline-offset:3px}
 main{max-width:var(--maxw); margin:0 auto; padding:24px 20px 56px}
-h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
+h1,h2,h3{line-height:1.4; font-weight:700; word-break:auto-phrase; text-wrap:balance}
+h4{line-height:1.45; letter-spacing:.005em}
 
-/* header — 流山データアトラス / 流山マップと同じ帯 */
-.header{
-  display:flex; align-items:center; gap:16px 24px; flex-wrap:wrap;
-  padding:12px 24px; padding-top:max(12px, env(safe-area-inset-top));
-  background:var(--green-deep); color:#f2f5ee;
+/* header — 「流山の議会とオープンデータを、AIで調べる・作る」と同じ帯 */
+.site-header{position:sticky; top:0; z-index:10; background:var(--green-deep)}
+.header-inner{
+  max-width:var(--maxw); margin:0 auto; padding:0 24px;
+  padding-top:env(safe-area-inset-top);
+  min-height:56px; display:flex; align-items:center; justify-content:space-between;
+  gap:8px 16px; flex-wrap:wrap;
 }
 .brand{
-  font-family:var(--font-serif); font-size:clamp(16px,2.2vw,20px); font-weight:700;
-  letter-spacing:.03em; color:#f2f5ee; text-decoration:none; flex:1 1 auto;
-  min-width:0; overflow-wrap:normal; word-break:keep-all;
+  color:#fff; font-weight:700; font-size:15px; letter-spacing:.04em;
+  text-decoration:none; min-width:0;
 }
-.brand small{
-  display:block; font-family:var(--font-sans); font-size:10.5px; font-weight:400;
-  letter-spacing:.18em; opacity:.78;
-}
-.nav{display:flex; gap:6px}
+.brand:hover{color:#fff}
+.nav{display:flex; gap:4px; flex-wrap:wrap}
 .nav-link{
-  color:#dfe8dc; text-decoration:none; padding:6px 12px; border-radius:7px; font-size:13.5px;
+  color:rgba(255,255,255,.9); font-size:14px; text-decoration:none;
+  padding:8px 10px; border-radius:6px; white-space:nowrap;
 }
-.nav-link:hover{background:rgba(255,255,255,.12)}
-.nav-link.active{background:rgba(255,255,255,.16); color:#fff; font-weight:700}
+.nav-link:hover{color:#fff; background:rgba(255,255,255,.14)}
+.nav-link.active{color:#fff; background:rgba(255,255,255,.18)}
 
 /* hero */
 .hero{padding:56px 0 32px; max-width:900px}
 .hero.narrow{max-width:760px}
-.kicker{margin:0 0 12px; font-size:13px; letter-spacing:.14em; color:var(--accent); font-weight:700}
-.hero h1{margin:0 0 20px; font-size:clamp(26px,4vw,36px); font-weight:700; letter-spacing:.02em;
-  font-family:var(--font-serif); color:var(--title)}
-.lede{margin:0; color:var(--ink2); font-size:16px; max-width:42em}
+.kicker{margin:0 0 16px; font-size:13px; letter-spacing:.06em; color:var(--accent); font-weight:700}
+.hero h1{margin:0 0 20px; font-size:clamp(26px,4vw,38px); letter-spacing:.02em; color:var(--title)}
+.lede{margin:0; color:var(--ink2); font-size:17px; max-width:42em}
+.lede.note{margin-top:14px; font-size:15px}
 .lede a{color:var(--accent)}
 
 .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:1px; margin-top:36px;
@@ -1052,7 +1074,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   background:transparent; border:1px solid var(--line)}
 .card-theme.big{font-size:12.5px; padding:3px 12px; display:inline-block}
 .card-body{display:flex; gap:14px; padding:12px 16px 14px; flex:1}
-.card-ico{color:var(--accent); flex:0 0 auto; opacity:.9}
+.card-ico{color:var(--green); flex:0 0 auto}
 .card h3{margin:0 0 8px; font-size:16.5px; font-weight:700; line-height:1.55}
 .card-catch{margin:0; font-size:13px; color:var(--ink2); line-height:1.75}
 .card-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
@@ -1085,7 +1107,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .issue{max-width:900px; margin:0 auto}
 .issue-head{padding:18px 0 30px; border-bottom:1px solid var(--line)}
 .issue-head h1{margin:14px 0 14px; font-size:clamp(22px,3.6vw,32px); font-weight:700; letter-spacing:.02em;
-  font-family:var(--font-serif); color:var(--title)}
+  color:var(--title)}
 .issue-catch{margin:0; font-size:15.5px; color:var(--ink2); max-width:40em;
   border-left:3px solid var(--accent); padding-left:14px}
 .issue-actions{margin:18px 0 0}
@@ -1095,7 +1117,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   font-size:14px; font-weight:700; padding:10px 16px; border-radius:8px;
   line-height:1.4;
 }
-.gh-issue:hover{background:var(--green); color:var(--on-fg)}
+.gh-issue:hover{background:var(--btn-bg-hover); color:#fff}
 .block.report .sub{margin-bottom:14px}
 .block{padding:38px 0; border-bottom:1px solid var(--line2)}
 .block:last-of-type{border-bottom:none}
@@ -1230,18 +1252,24 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
 .notes{list-style:disc; padding-left:20px}
 .notes li{margin:6px 0}
 
-.foot{
-  border-top:1px solid var(--line);
-  padding:16px 20px calc(16px + env(safe-area-inset-bottom));
-  color:var(--dim); font-size:12px; line-height:1.85; text-align:center;
+.site-footer{
+  padding:40px 0 calc(40px + env(safe-area-inset-bottom));
+  background:var(--green-deep); color:rgba(255,255,255,.85); font-size:14px;
 }
-.foot p{margin:0 0 6px}
-.foot a{color:var(--green)}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+.footer-inner{display:grid; grid-template-columns:1fr; gap:24px}
+@media(min-width:800px){.footer-inner{grid-template-columns:1fr 1.6fr}}
+.site-footer p{margin:0 0 8px}
+.footer-title{font-weight:700; color:#fff}
+.footer-small{font-size:13px; color:rgba(255,255,255,.72); line-height:1.8}
+.site-footer a{color:#fff; text-underline-offset:3px}
+.footer-links{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:0 18px}
+.footer-links a{display:inline-block; padding:5px 0; font-size:13px; min-height:24px}
 @media print{
   /* 端末がダークでも、紙は白い */
   :root{--paper:#fff; --panel:#fff; --ink:#000; --ink-soft:#333; --dim:#555;
     --line:#bbb; --line2:#ddd; --on-fg:#fff; --code:#f2f2f2; --shadow:none; color-scheme:light}
-  .header,.skip,.filters,.gh-issue,.prevnext,.backlog,.empty,.backlink{display:none}
+  .site-header,.skip,.filters,.gh-issue,.prevnext,.backlog,.empty,.backlink{display:none}
   body{background:#fff; color:#000}
   main{padding:0; max-width:none}
   a{color:#000}
@@ -1252,11 +1280,10 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
 }
 
 @media(max-width:700px){
-  .header{padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); gap:8px 12px}
-  .brand{font-size:16px; flex-basis:100%; letter-spacing:.02em}
-  .brand small{letter-spacing:.08em; font-size:10px}
-  .nav{flex:1 1 auto; flex-wrap:wrap; width:100%}
-  .nav-link{padding:8px 10px; font-size:12.5px}
+  .header-inner{padding:6px 14px; padding-top:max(6px, env(safe-area-inset-top))}
+  .brand{flex-basis:100%; font-size:14px}
+  .nav{width:100%; padding-bottom:6px}
+  .wrap{padding:0 14px}
   main{padding:18px 14px 44px}
   .hero{padding:28px 0 20px}
   .hero h1,.issue-head h1{font-size:1.45rem; letter-spacing:.01em}

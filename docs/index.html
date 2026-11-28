@@ -8,8 +8,8 @@
 <meta name="description" content="流山市のオープンデータと市議会の議論から、想定される社会課題">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 外部フォントの取得が遅い・塞がれている回線でも本文を先に出す。
-     端末のゴシックで組まれたあと、届いた時点で差し替わる。 -->
+<!-- 外部フォントの取得が遅い回線や、塞がれている回線でも、本文を先に出す。
+     端末のゴシックで組まれたあと、フォントが届いた時点で差し替わる。 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/site.css">
@@ -45,7 +45,7 @@
 <section class="filters" aria-label="絞り込みと並び替え" id="filters" hidden>
   <div class="filter-row">
     <span class="filter-lbl" id="lbl-theme">テーマ <small>複数選べます</small></span>
-    <div class="chips" role="group" aria-labelledby="lbl-theme"><button type="button" class="chip chip-all on" data-all="1" aria-pressed="true">すべて</button><button type="button" class="chip" data-theme="移動・交通" aria-pressed="false" style="--cl:#245fe2; --cd:#6692f1">移動・交通</button><button type="button" class="chip" data-theme="暮らし・商業" aria-pressed="false" style="--cl:#ab4f09; --cd:#ca8550">暮らし・商業</button><button type="button" class="chip" data-theme="安全・道路" aria-pressed="false" style="--cl:#ca2323; --cd:#e76969">安全・道路</button><button type="button" class="chip" data-theme="防災" aria-pressed="false" style="--cl:#b74509; --cd:#ee7435">防災</button><button type="button" class="chip" data-theme="防災 × 福祉" aria-pressed="false" style="--cl:#7c3aed; --cd:#a77bf3">防災 × 福祉</button><button type="button" class="chip" data-theme="子育て" aria-pressed="false" style="--cl:#c3236a; --cd:#e5669e">子育て</button><button type="button" class="chip" data-theme="施設・行政" aria-pressed="false" style="--cl:#0e728d; --cd:#569eb1">施設・行政</button><button type="button" class="chip" data-theme="財政" aria-pressed="false" style="--cl:#49760e; --cd:#7fa152">財政</button><button type="button" class="chip" data-theme="健康・救急" aria-pressed="false" style="--cl:#ca1a41; --cd:#ea6381">健康・救急</button><button type="button" class="chip" data-theme="環境" aria-pressed="false" style="--cl:#047857; --cd:#52a28b">環境</button></div>
+    <div class="chips" role="group" aria-labelledby="lbl-theme"><button type="button" class="chip chip-all on" data-all="1" aria-pressed="true">すべて</button><button type="button" class="chip" data-theme="移動・交通" aria-pressed="false">移動・交通</button><button type="button" class="chip" data-theme="暮らし・商業" aria-pressed="false">暮らし・商業</button><button type="button" class="chip" data-theme="安全・道路" aria-pressed="false">安全・道路</button><button type="button" class="chip" data-theme="防災" aria-pressed="false">防災</button><button type="button" class="chip" data-theme="防災 × 福祉" aria-pressed="false">防災 × 福祉</button><button type="button" class="chip" data-theme="子育て" aria-pressed="false">子育て</button><button type="button" class="chip" data-theme="施設・行政" aria-pressed="false">施設・行政</button><button type="button" class="chip" data-theme="財政" aria-pressed="false">財政</button><button type="button" class="chip" data-theme="健康・救急" aria-pressed="false">健康・救急</button><button type="button" class="chip" data-theme="環境" aria-pressed="false">環境</button></div>
   </div>
   <div class="filter-row">
     <span class="filter-lbl" id="lbl-sort">並び替え</span>
@@ -58,12 +58,12 @@
   <p class="filter-count" aria-live="polite"><span id="count">10</span> 件</p>
 </section>
 
-<p class="empty" id="empty" hidden>えらんだテーマに当てはまるカードがありません。
+<p class="empty" id="empty" hidden>えらんだテーマのカードはありません。
   <button type="button" class="chip" id="empty-reset">すべて表示する</button></p>
 
 <h2 class="vh">課題カード一覧</h2>
 <section class="grid" id="grid">
-<a class="card" href="issues/bus-blank-area.html" style="--c:#2563eb; --cl:#245fe2; --cd:#6692f1" data-theme="移動・交通" data-data="4" data-diff="3" aria-labelledby="lbl-N-01">
+<a class="card" href="issues/bus-blank-area.html" data-theme="移動・交通" data-data="4" data-diff="3" aria-labelledby="lbl-N-01">
   <div class="card-head">
     <span class="card-id">N-01</span>
     <span class="card-theme">移動・交通</span>
@@ -87,7 +87,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/shopping-access.html" style="--c:#b45309; --cl:#ab4f09; --cd:#ca8550" data-theme="暮らし・商業" data-data="3" data-diff="2" aria-labelledby="lbl-N-02">
+<a class="card" href="issues/shopping-access.html" data-theme="暮らし・商業" data-data="3" data-diff="2" aria-labelledby="lbl-N-02">
   <div class="card-head">
     <span class="card-id">N-02</span>
     <span class="card-theme">暮らし・商業</span>
@@ -111,7 +111,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/school-route-safety.html" style="--c:#dc2626; --cl:#ca2323; --cd:#e76969" data-theme="安全・道路" data-data="2" data-diff="3" aria-labelledby="lbl-N-03">
+<a class="card" href="issues/school-route-safety.html" data-theme="安全・道路" data-data="2" data-diff="3" aria-labelledby="lbl-N-03">
   <div class="card-head">
     <span class="card-id">N-03</span>
     <span class="card-theme">安全・道路</span>
@@ -135,7 +135,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/flood-shelter-reach.html" style="--c:#ea580c; --cl:#b74509; --cd:#ee7435" data-theme="防災" data-data="4" data-diff="3" aria-labelledby="lbl-N-04">
+<a class="card" href="issues/flood-shelter-reach.html" data-theme="防災" data-data="4" data-diff="3" aria-labelledby="lbl-N-04">
   <div class="card-head">
     <span class="card-id">N-04</span>
     <span class="card-theme">防災</span>
@@ -159,7 +159,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/individual-evacuation-plan.html" style="--c:#7c3aed; --cl:#7c3aed; --cd:#a77bf3" data-theme="防災 × 福祉" data-data="3" data-diff="4" aria-labelledby="lbl-N-05">
+<a class="card" href="issues/individual-evacuation-plan.html" data-theme="防災 × 福祉" data-data="3" data-diff="4" aria-labelledby="lbl-N-05">
   <div class="card-head">
     <span class="card-id">N-05</span>
     <span class="card-theme">防災 × 福祉</span>
@@ -183,7 +183,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/childcare-matching.html" style="--c:#db2777; --cl:#c3236a; --cd:#e5669e" data-theme="子育て" data-data="3" data-diff="3" aria-labelledby="lbl-N-06">
+<a class="card" href="issues/childcare-matching.html" data-theme="子育て" data-data="3" data-diff="3" aria-labelledby="lbl-N-06">
   <div class="card-head">
     <span class="card-id">N-06</span>
     <span class="card-theme">子育て</span>
@@ -207,7 +207,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/facility-availability.html" style="--c:#0e7490; --cl:#0e728d; --cd:#569eb1" data-theme="施設・行政" data-data="4" data-diff="2" aria-labelledby="lbl-N-07">
+<a class="card" href="issues/facility-availability.html" data-theme="施設・行政" data-data="4" data-diff="2" aria-labelledby="lbl-N-07">
   <div class="card-head">
     <span class="card-id">N-07</span>
     <span class="card-theme">施設・行政</span>
@@ -231,7 +231,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/budget-explorer.html" style="--c:#4d7c0f; --cl:#49760e; --cd:#7fa152" data-theme="財政" data-data="5" data-diff="3" aria-labelledby="lbl-N-08">
+<a class="card" href="issues/budget-explorer.html" data-theme="財政" data-data="5" data-diff="3" aria-labelledby="lbl-N-08">
   <div class="card-head">
     <span class="card-id">N-08</span>
     <span class="card-theme">財政</span>
@@ -255,7 +255,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/aed-when-open.html" style="--c:#e11d48; --cl:#ca1a41; --cd:#ea6381" data-theme="健康・救急" data-data="4" data-diff="2" aria-labelledby="lbl-N-09">
+<a class="card" href="issues/aed-when-open.html" data-theme="健康・救急" data-data="4" data-diff="2" aria-labelledby="lbl-N-09">
   <div class="card-head">
     <span class="card-id">N-09</span>
     <span class="card-theme">健康・救急</span>
@@ -279,7 +279,7 @@
     </span>
   </div>
 </a>
-<a class="card" href="issues/waste-calendar.html" style="--c:#047857; --cl:#047857; --cd:#52a28b" data-theme="環境" data-data="5" data-diff="1" aria-labelledby="lbl-N-10">
+<a class="card" href="issues/waste-calendar.html" data-theme="環境" data-data="5" data-diff="1" aria-labelledby="lbl-N-10">
   <div class="card-head">
     <span class="card-id">N-10</span>
     <span class="card-theme">環境</span>

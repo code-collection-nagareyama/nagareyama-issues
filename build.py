@@ -44,54 +44,24 @@ ISSUE_BLOCK_OPTIONS = [
     "7. 実現度と足りないデータ",
 ]
 
-# テーマごとのアクセント色。カード・図・チップで共通に使う。
 FONT_CSS = ("https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700"
             "&family=Zen+Old+Mincho:wght@600;700&display=swap")
 
-THEME_COLOR = {
-    "移動・交通": "#2563eb",
-    "暮らし・商業": "#b45309",
-    "安全・道路": "#dc2626",
-    "防災": "#ea580c",
-    "防災 × 福祉": "#7c3aed",
-    "子育て": "#db2777",
-    "施設・行政": "#0e7490",
-    "財政": "#4d7c0f",
-    "健康・救急": "#e11d48",
-    "環境": "#047857",
-}
-
-# 文字と、白文字をのせる背景に使う濃いほう。
-# THEME_COLOR をそのまま文字に使うと白地で 3.5〜4.4:1 にしかならず、
-# 点灯中のチップ（白文字）も 防災 で 3.55:1 と読みにくかった。
-# 線・アイコン・メーターは THEME_COLOR のまま（装飾なので 4.5:1 は不要）。
-# 暗い地（--panel #1a201d）で 4.5:1 に届く明るいほう。
-# ダークモードでは THEME_INK をそのまま使うと 2:1 前後まで落ちる。
-THEME_INK_DARK = {
-    "移動・交通": "#6692f1",
-    "暮らし・商業": "#ca8550",
-    "安全・道路": "#e76969",
-    "防災": "#ee7435",
-    "防災 × 福祉": "#a77bf3",
-    "子育て": "#e5669e",
-    "施設・行政": "#569eb1",
-    "財政": "#7fa152",
-    "健康・救急": "#ea6381",
-    "環境": "#52a28b",
-}
-
-THEME_INK = {
-    "移動・交通": "#245fe2",
-    "暮らし・商業": "#ab4f09",
-    "安全・道路": "#ca2323",
-    "防災": "#b74509",
-    "防災 × 福祉": "#7c3aed",
-    "子育て": "#c3236a",
-    "施設・行政": "#0e728d",
-    "財政": "#49760e",
-    "健康・救急": "#ca1a41",
-    "環境": "#047857",
-}
+# テーマの並び順を決めるためだけの一覧。
+# 以前はテーマごとに色を割り当てていたが、1テーマにつきカードは1枚で、
+# 色がまとまりを示していなかった。サイトの緑ひとつに寄せ、テーマは文字で見分ける。
+THEME_ORDER = [
+    "移動・交通",
+    "暮らし・商業",
+    "安全・道路",
+    "防災",
+    "防災 × 福祉",
+    "子育て",
+    "施設・行政",
+    "財政",
+    "健康・救急",
+    "環境",
+]
 
 # ---------------------------------------------------------------- icons
 # 48x48 のグリッドに線で描く。fill は none、stroke は currentColor。
@@ -228,7 +198,7 @@ def use_icon(name, size=24, cls=""):
     )
 
 
-def scene_svg(panels, accent, vertical=False):
+def scene_svg(panels, vertical=False):
     """困っているシーンの3コマ図。全カード同じ骨格で、アイコンと文だけが変わる。
 
     vertical=True は狭い画面用に縦へ積んだもの。横並びは最低640px要るため、
@@ -238,8 +208,8 @@ def scene_svg(panels, accent, vertical=False):
     gap = 34
     rows = [wrap_jp(p["text"], per_line=14, max_lines=4) for p in panels[:3]]
     if vertical:
-        # 縦積みでは、コマの高さを本文の行数に合わせる（横並びは3コマを
-        # そろえる必要があるが、縦は不要。そろえると下が大きく空く）
+        # 縦積みではコマの高さを本文の行数に合わせる。3コマの高さをそろえる
+        # 必要があるのは横並びのときだけで、縦でそろえると下が大きく空く。
         hs = [max(176, 138 + (len(ln) - 1) * 21 + 26) for ln in rows]
         pos, y = [], 6
         for h in hs:
@@ -292,9 +262,9 @@ def scene_svg(panels, accent, vertical=False):
     return "".join(out)
 
 
-def scene_both(panels, accent):
+def scene_both(panels):
     """広い画面は横並び、狭い画面は縦積み。CSS でどちらか一方だけを出す。"""
-    return scene_svg(panels, accent) + scene_svg(panels, accent, vertical=True)
+    return scene_svg(panels) + scene_svg(panels, vertical=True)
 
 
 def yq(s):
@@ -518,8 +488,8 @@ def page(title, body, css_depth=0, desc="", nav="index"):
 <meta name="description" content="{esc(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 外部フォントの取得が遅い・塞がれている回線でも本文を先に出す。
-     端末のゴシックで組まれたあと、届いた時点で差し替わる。 -->
+<!-- 外部フォントの取得が遅い回線や、塞がれている回線でも、本文を先に出す。
+     端末のゴシックで組まれたあと、フォントが届いた時点で差し替わる。 -->
 <link href="{FONT_CSS}" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
 <noscript><link href="{FONT_CSS}" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="{up}assets/site.css">
@@ -557,23 +527,20 @@ def render_index(d):
         f'<div class="stat-n">{esc(c["note"])}</div></div>'
         for c in m["context"]
     )
-    themes = sorted({i["theme"] for i in d["issues"]}, key=lambda t: list(THEME_COLOR).index(t))
+    themes = sorted({i["theme"] for i in d["issues"]}, key=THEME_ORDER.index)
     chips = (
         '<button type="button" class="chip chip-all on" data-all="1"'
         ' aria-pressed="true">すべて</button>'
     ) + "".join(
         f'<button type="button" class="chip" data-theme="{esc(t)}" aria-pressed="false"'
-        f' style="--cl:{THEME_INK[t]}; --cd:{THEME_INK_DARK[t]}">{esc(t)}</button>'
+        f'>{esc(t)}</button>'
         for t in themes
     )
     cards = []
     for it in d["issues"]:
-        c = THEME_COLOR.get(it["theme"], "#555")
-        ci = THEME_INK.get(it["theme"], c)
-        cd = THEME_INK_DARK.get(it["theme"], ci)
         f = it["feasibility"]
         cards.append(f"""
-<a class="card" href="issues/{esc(it['slug'])}.html" style="--c:{c}; --cl:{ci}; --cd:{cd}" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}" aria-labelledby="lbl-{esc(it['id'])}">
+<a class="card" href="issues/{esc(it['slug'])}.html" data-theme="{esc(it['theme'])}" data-data="{f['data']}" data-diff="{f['difficulty']}" aria-labelledby="lbl-{esc(it['id'])}">
   <div class="card-head">
     <span class="card-id">{esc(it['id'])}</span>
     <span class="card-theme">{esc(it['theme'])}</span>
@@ -634,7 +601,7 @@ def render_index(d):
   <p class="filter-count" aria-live="polite"><span id="count">{len(d['issues'])}</span> 件</p>
 </section>
 
-<p class="empty" id="empty" hidden>えらんだテーマに当てはまるカードがありません。
+<p class="empty" id="empty" hidden>えらんだテーマのカードはありません。
   <button type="button" class="chip" id="empty-reset">すべて表示する</button></p>
 
 <h2 class="vh">課題カード一覧</h2>
@@ -650,9 +617,6 @@ def render_index(d):
 
 
 def render_issue(it, prev_it, next_it):
-    c = THEME_COLOR.get(it["theme"], "#555")
-    ci = THEME_INK.get(it["theme"], c)
-    cd = THEME_INK_DARK.get(it["theme"], ci)
     f = it["feasibility"]
     p = it["persona"]
     pain = it["pain"]
@@ -683,7 +647,7 @@ def render_issue(it, prev_it, next_it):
         for v in it["evidence"].get("voice", [])
     )
     voice_block = (
-        f'<div class="ev-col"><h3><span class="ev-tag t-voice">市民の声</span>まちづくり達成度アンケート 自由記述</h3><ul class="voices">{voices}</ul></div>'
+        f'<div class="ev-col"><h3><span class="ev-tag">市民の声</span>まちづくり達成度アンケート 自由記述</h3><ul class="voices">{voices}</ul></div>'
         if voices
         else ""
     )
@@ -707,8 +671,8 @@ def render_issue(it, prev_it, next_it):
         nav.append("<span></span>")
 
     body = f"""
-<article class="issue" style="--c:{c}; --cl:{ci}; --cd:{cd}">
-  <nav class="crumbs" aria-label="パンくず"><a href="../index.html">課題一覧</a> <span>/</span> {esc(it['id'])}</nav>
+<article class="issue">
+  <nav class="crumbs" aria-label="現在位置"><a href="../index.html">課題一覧</a> <span>/</span> {esc(it['id'])}</nav>
 
   <header class="issue-head">
     <span class="card-theme big">{esc(it['theme'])}</span>
@@ -736,7 +700,7 @@ def render_issue(it, prev_it, next_it):
 
   <section class="block">
     <h2><span class="n">2</span>困っている場面</h2>
-    <div class="scene-wrap">{scene_both(it['scene']['panels'], c)}</div>
+    <div class="scene-wrap">{scene_both(it['scene']['panels'])}</div>
   </section>
 
   <section class="block">
@@ -748,11 +712,11 @@ def render_issue(it, prev_it, next_it):
     <h2><span class="n">4</span>根拠</h2>
     <div class="evidence">
       <div class="ev-col">
-        <h3><span class="ev-tag t-od">オープンデータ</span>使えるデータセット</h3>
+        <h3><span class="ev-tag">オープンデータ</span>使えるデータセット</h3>
         <ul class="ev-list">{od}</ul>
       </div>
       <div class="ev-col">
-        <h3><span class="ev-tag t-council">議会</span>会議録から読み取れる論点</h3>
+        <h3><span class="ev-tag">議会</span>会議録から読み取れる論点</h3>
         <ul class="ev-list">{council}</ul>
       </div>
       {voice_block}
@@ -854,7 +818,7 @@ def render_template_page(d):
 <section class="block">
   <h2>3コマ図について</h2>
   <p class="sub">困っている場面は、すべて同じ3幕でそろえています。1コマ目で当事者のいまを出し、2コマ目で壁を一つに絞り、3コマ目でデータが効く形を示しました。絵は都度描き起こさず、共通のシンボルから選んでいます。</p>
-  <div class="scene-wrap" style="--c:{THEME_COLOR[sample['theme']]}; --cl:{THEME_INK[sample['theme']]}; --cd:{THEME_INK_DARK[sample['theme']]}">{scene_both(sample['scene']['panels'], THEME_COLOR[sample['theme']])}</div>
+  <div class="scene-wrap">{scene_both(sample['scene']['panels'])}</div>
   <p class="sub">上は「{esc(sample['title'])}」のカードです。10枚すべてが、この骨格で書かれています。下は、3コマに使った共通のシンボルです。</p>
   <div class="iconset">
     {''.join(f'<span class="ic"><span>{use_icon(k, 28)}</span><span class="lbl">{esc(ICON_LABEL[k])}</span></span>' for k in ICONS)}
@@ -964,39 +928,30 @@ CSS = """
   --font-serif:'Zen Old Mincho','Hiragino Mincho ProN',serif;
   --bg:var(--paper); --ink2:var(--ink-soft); --ink3:var(--dim);
   --line2:#eceee6; --accent:var(--green); --code:#eef4ea;
-  /* 色のついた面にのせる文字と、その面の地。ダークで入れ替える */
-  --on-fg:#fff; --tint-base:#fff; --tint-pct:12%; --btn-bg:var(--green-deep);
-  --title:var(--green-deep);
-}
+  /* 色のついた面にのせる文字、ボタンの地、大見出しの色。暗い配色では値を入れ替える */
+  --on-fg:#fff; --btn-bg:var(--green-deep); --title:var(--green-deep);
 
-/* テーマ色の文字・面は、地の明るさで使い分ける（--cl / --cd をHTMLが渡す） */
-[style*="--cl"]{--ci:var(--cl)}
-
-:root{
   --shadow:0 1px 2px rgba(31,42,36,.05), 0 8px 24px -16px rgba(31,42,36,.22);
   --maxw:1120px;
   color-scheme:light;
 }
 
-/* 端末が暗い配色を求めているときは、紙色を沈めて同じ骨格のまま出す。
-   テーマ色は暗い地では 2:1 前後まで落ちるので、--cd（明るいほう）に替える。 */
+/* 端末が暗い配色を求めているときは、同じ組み方のまま地の色を暗くする。 */
 @media(prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
     --ink:#e9ede9; --ink-soft:#b6c0b9; --dim:#8d9a93;
     --paper:#121614; --panel:#1a201d; --line:#333c38; --line2:#262e2a;
     --green:#7fc49a; --green-pale:#1e2a23; --code:#1e2a23;
-    --on-fg:#10150f; --tint-base:var(--panel); --tint-pct:18%; --btn-bg:#2f7d55;
-    --title:#cfe6d8;
+    --on-fg:#10150f; --btn-bg:#2f7d55; --title:#cfe6d8;
     --shadow:0 1px 2px rgba(0,0,0,.40), 0 8px 24px -16px rgba(0,0,0,.65);
   }
-  [style*="--cl"]{--ci:var(--cd)}
 }
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 
-/* キーボード操作の可視化 */
+/* キーボードのフォーカス表示 */
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
   outline:2px solid var(--accent); outline-offset:2px}
 .header a:focus-visible{outline-color:#fff; outline-offset:1px}
@@ -1072,9 +1027,9 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   -webkit-tap-highlight-color:transparent;
   border:1px solid var(--line); background:var(--panel); color:var(--ink2)}
 .chip:hover{border-color:var(--ink3)}
-.chip.on{background:var(--ci,var(--accent)); border-color:var(--ci,var(--accent)); color:var(--on-fg)}
+.chip.on{background:var(--accent); border-color:var(--accent); color:var(--on-fg)}
 .chip-all{font-weight:700; margin-right:4px}
-.chip-all.on{--ci:var(--ink)}
+.chip-all.on{background:var(--ink); border-color:var(--ink)}
 .filter-count{margin:0 0 0 auto; font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
 .empty{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:28px 0 0; padding:18px;
   font-size:14px; color:var(--ink2); background:var(--panel);
@@ -1089,27 +1044,26 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .card{display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line);
   border-radius:14px; text-decoration:none; overflow:hidden; box-shadow:var(--shadow);
   transition:transform .14s ease, border-color .14s ease}
-.card:hover{transform:translateY(-2px); border-color:var(--c)}
+.card:hover{transform:translateY(-2px); border-color:var(--accent)}
 .card[hidden]{display:none}
 .card-head{display:flex; align-items:center; gap:10px; padding:12px 16px 0}
-.card-id{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--ci,var(--c))}
-.card-theme{font-size:11.5px; padding:2px 9px; border-radius:999px; color:var(--ci,var(--c));
-  background:color-mix(in srgb, var(--c) var(--tint-pct), var(--tint-base));
-  border:1px solid color-mix(in srgb, var(--c) 30%, transparent)}
+.card-id{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--ink3)}
+.card-theme{font-size:11.5px; padding:2px 9px; border-radius:999px; color:var(--ink2);
+  background:transparent; border:1px solid var(--line)}
 .card-theme.big{font-size:12.5px; padding:3px 12px; display:inline-block}
 .card-body{display:flex; gap:14px; padding:12px 16px 14px; flex:1}
-.card-ico{color:var(--c); flex:0 0 auto; opacity:.9}
+.card-ico{color:var(--accent); flex:0 0 auto; opacity:.9}
 .card h3{margin:0 0 8px; font-size:16.5px; font-weight:700; line-height:1.55}
 .card-catch{margin:0; font-size:13px; color:var(--ink2); line-height:1.75}
 .card-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-  padding:10px 16px; border-top:1px solid var(--line2); background:color-mix(in srgb,var(--c) 4%, transparent)}
+  padding:10px 16px; border-top:1px solid var(--line2); background:color-mix(in srgb,var(--accent) 4%, transparent)}
 .badges{display:flex; gap:5px}
 .badge{font-size:10.5px; color:var(--ink3); border:1px solid var(--line); border-radius:4px; padding:1px 6px}
 .meters{display:flex; align-items:center; gap:6px}
 .meter-lbl{font-size:10.5px; color:var(--ink3)}
 .meter{display:inline-flex; gap:2.5px; align-items:center; margin-right:4px}
 .meter .dot{width:6px; height:6px; border-radius:50%; background:var(--line); display:block}
-.meter .dot.on{background:var(--ci,var(--accent))}
+.meter .dot.on{background:var(--accent)}
 
 /* backlog */
 .backlog{padding-top:20px; border-top:1px solid var(--line)}
@@ -1133,7 +1087,7 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .issue-head h1{margin:14px 0 14px; font-size:clamp(22px,3.6vw,32px); font-weight:700; letter-spacing:.02em;
   font-family:var(--font-serif); color:var(--title)}
 .issue-catch{margin:0; font-size:15.5px; color:var(--ink2); max-width:40em;
-  border-left:3px solid var(--c); padding-left:14px}
+  border-left:3px solid var(--accent); padding-left:14px}
 .issue-actions{margin:18px 0 0}
 .gh-issue{
   display:inline-flex; align-items:center; justify-content:center;
@@ -1147,20 +1101,20 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .block:last-of-type{border-bottom:none}
 .block h2{display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:18px; font-weight:700}
 .block h2 .n{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
-  border-radius:6px; background:var(--ci,var(--accent)); color:var(--on-fg); font-size:12px; font-weight:700; flex:0 0 auto}
+  border-radius:6px; background:var(--accent); color:var(--on-fg); font-size:12px; font-weight:700; flex:0 0 auto}
 .block h3.subhead{margin:22px 0 8px; font-size:13.5px; font-weight:700; color:var(--ink2)}
 .block.two{display:grid; grid-template-columns:1fr 1fr; gap:40px}
 @media(max-width:760px){.block.two{grid-template-columns:1fr; gap:8px}}
 
 .persona{display:flex; gap:16px; align-items:flex-start; background:var(--panel);
   border:1px solid var(--line); border-radius:12px; padding:18px 20px}
-.persona-ico{color:var(--c); flex:0 0 auto}
+.persona-ico{color:var(--accent); flex:0 0 auto}
 .persona-label{font-weight:700; font-size:14.5px; margin-bottom:4px}
 .persona p{margin:0; font-size:14px; color:var(--ink2)}
 .pain{display:grid; grid-template-columns:1fr 1fr; gap:1px; margin:14px 0 0;
   background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden}
 .pain>div{background:var(--panel); padding:14px 16px; min-width:0}
-.pain dt{font-size:11.5px; letter-spacing:.08em; color:var(--ci,var(--c)); font-weight:700; margin-bottom:4px}
+.pain dt{font-size:11.5px; letter-spacing:.08em; color:var(--ink3); font-weight:700; margin-bottom:4px}
 .pain dd{margin:0; font-size:13.5px; color:var(--ink2); line-height:1.8}
 @media(max-width:700px){.pain{grid-template-columns:1fr}}
 
@@ -1169,14 +1123,14 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .scene{width:100%; height:auto; display:block}
 .scene-h{min-width:640px}
 .scene-v{display:none; max-width:300px; margin-inline:auto}
-/* 横並びは本体640px＋余白が要る。入らない幅では縦積みに切り替え、
-   図の中を横スクロールさせない（スマホでは実効10px まで縮んでいた）。 */
+/* 横並びには本体640pxと余白が要る。入らない幅では縦積みに切り替え、
+   図の中で横スクロールさせない。スマホでは文字が実効10pxまで縮んでいた。 */
 @media(max-width:719px){
   .scene-h{display:none}
   .scene-v{display:block}
   .scene-wrap{overflow-x:visible}
 }
-.scene{--sc:var(--ci,var(--accent))}
+.scene{--sc:var(--accent)}
 .scene .pnl-bg{fill:color-mix(in srgb, var(--sc) 5%, var(--panel)); stroke:var(--line)}
 .scene .pnl-wall .pnl-bg{fill:color-mix(in srgb, var(--sc) 10%, var(--panel)); stroke:color-mix(in srgb,var(--sc) 35%,transparent); stroke-dasharray:5 4}
 .scene .pnl-tab{fill:var(--sc); opacity:.92}
@@ -1194,13 +1148,13 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
   border:1px solid var(--line); border-radius:12px; overflow:hidden}
 @media(max-width:760px){.story{grid-template-columns:1fr}}
 .story-part{background:var(--panel); padding:13px 16px; font-size:13.5px; color:var(--ink); line-height:1.75}
-.story-k{display:block; font-size:11px; letter-spacing:.09em; color:var(--ci,var(--c)); font-weight:700; margin-bottom:3px}
+.story-k{display:block; font-size:11px; letter-spacing:.09em; color:var(--ink3); font-weight:700; margin-bottom:3px}
 
 /* evidence */
 .evidence{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:18px}
 .ev-col h3{display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:13.5px; font-weight:700; color:var(--ink2)}
-.ev-tag{font-size:10.5px; padding:2px 8px; border-radius:999px; color:#fff; letter-spacing:.04em}
-.t-od{background:#0e7490}.t-council{background:#7c3aed}.t-voice{background:#b45309}
+.ev-tag{font-size:10.5px; padding:2px 8px; border-radius:999px; letter-spacing:.04em;
+  color:var(--ink2); border:1px solid var(--line)}
 .ev-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
 .ev-list li{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 13px}
 .ev-name{font-size:13px; font-weight:700; line-height:1.6}
@@ -1210,13 +1164,13 @@ h1,h2,h3,h4{line-height:1.45; letter-spacing:.005em}
 .voices{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
 .voices li{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 13px}
 .voices blockquote{margin:0; font-size:12.5px; line-height:1.8; color:var(--ink); position:relative; padding-left:12px;
-  border-left:2px solid color-mix(in srgb,var(--c) 45%, transparent)}
+  border-left:2px solid color-mix(in srgb,var(--accent) 45%, transparent)}
 .voices cite{display:block; margin-top:6px; font-size:11px; color:var(--ink3); font-style:normal}
 
 /* flow */
 .flow{display:flex; align-items:stretch; gap:10px; flex-wrap:wrap}
 .flow-step{flex:1 1 220px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 15px}
-.flow-lbl{font-size:11px; letter-spacing:.09em; color:var(--ci,var(--c)); font-weight:700; margin-bottom:8px}
+.flow-lbl{font-size:11px; letter-spacing:.09em; color:var(--ink3); font-weight:700; margin-bottom:8px}
 .flow-chips{display:flex; flex-wrap:wrap; gap:5px}
 .flow-chip{font-size:11.5px; border:1px solid var(--line); border-radius:5px; padding:2px 7px; color:var(--ink2); line-height:1.6}
 .flow-form{font-size:14px; font-weight:700}
@@ -1286,9 +1240,7 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
 @media print{
   /* 端末がダークでも、紙は白い */
   :root{--paper:#fff; --panel:#fff; --ink:#000; --ink-soft:#333; --dim:#555;
-    --line:#bbb; --line2:#ddd; --on-fg:#fff; --tint-base:#fff; --tint-pct:12%;
-    --code:#f2f2f2; --shadow:none; color-scheme:light}
-  [style*="--cl"]{--ci:var(--cl)}
+    --line:#bbb; --line2:#ddd; --on-fg:#fff; --code:#f2f2f2; --shadow:none; color-scheme:light}
   .header,.skip,.filters,.gh-issue,.prevnext,.backlog,.empty,.backlink{display:none}
   body{background:#fff; color:#000}
   main{padding:0; max-width:none}
@@ -1330,8 +1282,8 @@ JS = """
   var grid = document.getElementById('grid');
   if(!grid) return;
 
-  // 絞り込みは JS でしか動かない。動かせないときは出さない
-  // （押しても何も起きないチップが15個並ぶのを避ける）。
+  // 絞り込みは JS でしか動かない。JS が動かない環境では出さない。
+  // 押しても何も起きないチップが15個並ぶのを避ける。
   var filters = document.getElementById('filters');
   if(filters) filters.hidden = false;
 
@@ -1364,8 +1316,8 @@ JS = """
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
-  // チップの点灯状態を、いまの選択からそのまま描き直す。
-  // 「すべて」はテーマ未選択のときに点灯する = 押せば解除できることが一目で分かる。
+  // いまの選択をもとに、チップの点灯状態を描き直す。
+  // 「すべて」はテーマを選んでいないときに点灯する。押せば解除できることが、そこで分かる。
   function paint(){
     themeBtns.forEach(function(b){ press(b, active.has(b.dataset.theme)); });
     press(allBtn, active.size === 0);
@@ -1398,8 +1350,9 @@ JS = """
 
   function sync(){ paint(); apply(); }
 
-  // 絞り込みと並び替えを URL に残す。共有・再読み込み・詳細ページからの戻りで復元できる。
-  // replaceState なので、戻るボタンがチップ1つずつ巻き戻ることはない。
+  // 絞り込みと並び替えを URL に残す。共有したとき、再読み込みしたとき、
+  // 詳細ページから戻ったときに復元できる。replaceState を使うので、
+  // 戻るボタンを押してもチップ1つずつは戻らない。
   function toUrl(){
     var parts = [];
     if(active.size) parts.push('theme=' + encodeURIComponent(Array.from(active).join('|')));
@@ -1463,7 +1416,7 @@ JS = """
     });
   });
 
-  // #main のようなページ内アンカーでは状態を読み直さない（絞り込みを消さない）
+  // 絞り込みを消さないよう、#main のようなページ内アンカーでは状態を読み直さない
   function isStateHash(){
     var h = location.hash.replace(/^#/, '');
     return h === '' || h.indexOf('=') !== -1;

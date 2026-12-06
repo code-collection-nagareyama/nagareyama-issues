@@ -1,3 +1,5 @@
+window.__chips=()=>[...document.querySelectorAll('button')].filter(b=>/^#/.test(b.innerText.trim())&&b.querySelector('svg')).map(b=>b.innerText.trim().slice(1));
+window.__tag2=async function(t){const S=ms=>new Promise(r=>setTimeout(r,ms));if(__chips().includes(t))return 'has';const inp=document.querySelector('input[placeholder*="ハッシュタグ"]');if(!inp)return 'no input';inp.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(inp,t);inp.dispatchEvent(new Event('input',{bubbles:true}));await S(700);inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));await S(900);return __chips().includes(t)?'added':'fail'};
 window.__shFill=async function(sid,skipBody){const S=ms=>new Promise(r=>setTimeout(r,ms));
 const all=await fetch('https://raw.githubusercontent.com/code-collection-nagareyama/nagareyama-issues/f5068d0b22fab688b88a91dcede43bf0519cf03f/assets/note-short/shorts.json').then(r=>r.json());const d=all[sid];window.__shD=d;
 let pm;for(let i=0;i<30&&!(pm=document.querySelector('.ProseMirror'));i++)await S(500);if(!pm)return 'no editor';
@@ -20,9 +22,9 @@ let dlg;for(let k=0;k<3&&!dlg;k++){dtb.click();await S(1000);dlg=document.queryS
 const day=d.d;const cell=[...dlg.querySelectorAll('td button')].filter(e=>e.innerText.trim()===String(day)&&!e.disabled);if(!cell.length)return 'no day cell';cell[day<15?0:cell.length-1].click();await S(800);
 const li=[...document.querySelector('[role=dialog]').querySelectorAll('li')].find(e=>e.innerText.trim()===hm);if(!li)return 'no time';li.scrollIntoView({block:'center'});li.click();await S(800);
 document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await S(600);
-let tr=[];for(const t of d.tags){tr.push(await window.__tag(t));await S(300);}
+let tr=[];for(const t of d.tags){tr.push(await window.__tag2(t));await S(300);}
 const mg=await window.__mag2(['流山の議会とデータを、AIで調べる']);await S(500);
 const now=[...document.querySelectorAll('button')].find(b=>/^2026年/.test(b.innerText.trim())).innerText;const want='2026年12月'+day+'日 '+hm;
-const tags=[...document.querySelectorAll('button')].filter(b=>/^#/.test(b.innerText)).slice(0,7).map(b=>b.innerText.trim()).join(',');
+const ch=__chips();const tags=ch.join(',')+(d.tags.every(t=>ch.includes(t))?'':' TAGMISS');
 const mags=[...document.querySelectorAll('button')].filter(b=>/^追加/.test(b.innerText.trim())).map(b=>b.innerText.trim()).join(',');
 return (now===want?'GO ':'STOP ')+now+' | '+tags+' | mag '+mg+' ['+mags+']';};

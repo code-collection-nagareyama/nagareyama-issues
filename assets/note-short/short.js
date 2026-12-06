@@ -1,9 +1,9 @@
-window.__shFill=async function(sid){const S=ms=>new Promise(r=>setTimeout(r,ms));
+window.__shFill=async function(sid,skipBody){const S=ms=>new Promise(r=>setTimeout(r,ms));
 const all=await fetch('https://raw.githubusercontent.com/code-collection-nagareyama/nagareyama-issues/f5068d0b22fab688b88a91dcede43bf0519cf03f/assets/note-short/shorts.json').then(r=>r.json());const d=all[sid];window.__shD=d;
 let pm;for(let i=0;i<30&&!(pm=document.querySelector('.ProseMirror'));i++)await S(500);if(!pm)return 'no editor';
 const ta=document.querySelector('textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,d.t);ta.dispatchEvent(new Event('input',{bubbles:true}));await S(500);
-pm.focus();document.execCommand('selectAll');await S(300);const dt=new DataTransfer();dt.setData('text/html',d.h);dt.setData('text/plain',d.h.replace(/<[^>]+>/g,''));pm.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));await S(2000);
-const c=d.cv;const blob=await fetch('https://raw.githubusercontent.com/code-collection-nagareyama/nagareyama-issues/844b8d1ce933da830ae8c98b5c9fa827fc820d8b/assets/note-covers/cover'+c+'.jpg').then(r=>r.blob());
+if(!skipBody){pm.focus();document.execCommand('selectAll');await S(300);const dt=new DataTransfer();dt.setData('text/html',d.h);dt.setData('text/plain',d.h.replace(/<[^>]+>/g,''));pm.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));await S(2000);}
+[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+50&&e.scrollTop>0).forEach(e=>e.scrollTop=0);window.scrollTo(0,0);await S(800);const c=d.cv;const blob=await fetch('https://raw.githubusercontent.com/code-collection-nagareyama/nagareyama-issues/844b8d1ce933da830ae8c98b5c9fa827fc820d8b/assets/note-covers/cover'+c+'.jpg').then(r=>r.blob());
 let inp=null;const oc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){inp=this;return;}return oc.call(this)};
 const hb=[...document.querySelectorAll('button')].find(b=>{const r=b.getBoundingClientRect();return !b.innerText.trim()&&!b.getAttribute('aria-label')&&r.top>40&&r.top<ta.getBoundingClientRect().top&&r.left>300});
 if(!hb)return 'no header btn';hb.click();await S(600);

@@ -476,7 +476,7 @@ def nav_link(label, href, current, name):
 
 
 # Google Search Console の所有確認（トップページだけに置く。消すと確認が外れる）
-GOOGLE_VERIFY = '\n<meta name="google-site-verification" content="qn9TAnOYt6kwjO80IpCvDLlLcjn4XfW5832yL3PCXFQ">'
+GOOGLE_VERIFY = '\n<meta name="google-site-verification" content="6wdu4fyJrDrQLyj5YKwZfVMJETxjMl-nwqYjIBVXrlc">'
 OG_IMAGE = "assets/og-issues.png"  # static/ から写す。1200×630
 OG_ALT = "緑の流山市の形と「データから描いた、流山の社会課題 10枚」の文字"
 OTHER_SERVICES = [

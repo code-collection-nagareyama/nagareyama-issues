@@ -475,7 +475,52 @@ def nav_link(label, href, current, name):
     return f'<a class="{cls}" href="{href}"{cur}>{label}</a>'
 
 
-def page(title, body, css_depth=0, desc="", nav="index"):
+OG_IMAGE = "assets/og-issues.png"  # static/ から写す。1200×630
+OG_ALT = "緑の流山市の形と「データから描いた、流山の社会課題 10枚」の文字"
+OTHER_SERVICES = [
+    ("流山の議会とオープンデータを、AIで調べる・作る", "https://nagareyama-gikai-search.demo-dashboard.workers.dev/",
+     "議会の資料と市のオープンデータを、Claude や ChatGPT につないで調べる仕組み"),
+    ("Nagareyama SafeRoute", "https://nagareyama-bousai-map.demo-dashboard.workers.dev/",
+     "大雨のとき避難所まで歩いて何分かの目安と、議会での防災の議論"),
+    ("note の連載", "https://note.com/ssot4nagareyama", "使い方と、作り方の記録"),
+]
+
+
+def page_url(path):
+    """Cloudflare Pages は .html を外したURLで配る。path は "" / "template" / "issues/<slug>"。"""
+    return f"{SITE_ORIGIN}/{path}"
+
+
+def og_tags(title, desc, path):
+    url = page_url(path)
+    return f"""<!-- OGP -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{SITE_BRAND}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE_ORIGIN}/{OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(OG_ALT)}">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{url}">
+<!-- /OGP -->"""
+
+
+def other_services_html():
+    items = "\n".join(
+        f'        <li><a href="{url}" target="_blank" rel="noopener noreferrer">{esc(name)}</a>：{esc(note)}</li>'
+        for name, url, note in OTHER_SERVICES
+    )
+    return f"""      <p class="footer-title footer-services-title">SSoT for Nagareyama のほかのサービス</p>
+      <ul class="footer-services">
+{items}
+      </ul>"""
+
+
+def page(title, body, css_depth=0, desc="", nav="index", path=""):
     up = "../" * css_depth
     return f"""<!DOCTYPE html>
 <html lang="ja">
@@ -485,6 +530,7 @@ def page(title, body, css_depth=0, desc="", nav="index"):
 <meta name="color-scheme" content="light dark">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+{og_tags(title, desc, path)}
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BE%3C/text%3E%3C/svg%3E">
 </head>
@@ -515,6 +561,7 @@ def page(title, body, css_depth=0, desc="", nav="index"):
         <li><a href="{up}sources.html">データ出典</a></li>
         <li><a href="https://github.com/{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">GitHub リポジトリ</a></li>
       </ul>
+{other_services_html()}
     </div>
     <div class="footer-small">
       <p>出典：<a href="https://www.city.nagareyama.chiba.jp/opendata/1042063/1042065.html" target="_blank" rel="noopener noreferrer">流山市オープンデータカタログサイト</a>（259データセット）、流山市議会 会議録（2018〜2026年）、ながれやままちづくり達成度アンケート自由記述（13,561件）をもとに、SSoT for Nagareyama Team が加工して作成</p>
@@ -632,7 +679,7 @@ def render_index(d):
         "想定される社会課題を10枚のカードに整理しました。"
         "アーバンデータチャレンジ2026の取り組みとして SSoT for Nagareyama Team が開発しました。"
     )
-    return page(f"{SITE_TITLE} — {m['subtitle']}", body, 0, desc, nav="index")
+    return page(f"{SITE_TITLE} — {m['subtitle']}", body, 0, desc, nav="index", path="")
 
 
 def render_issue(it, prev_it, next_it):
@@ -789,7 +836,7 @@ def render_issue(it, prev_it, next_it):
   <p class="backlink"><a href="../index.html">課題一覧にもどる</a></p>
 </article>
 """
-    return page(f"{it['id']} {it['title']} — {SITE_TITLE}", body, 1, it["catch"], nav="index")
+    return page(f"{it['id']} {it['title']} — {SITE_TITLE}", body, 1, it["catch"], nav="index", path=f"issues/{it['slug']}")
 
 
 def render_template_page(d):
@@ -844,7 +891,7 @@ def render_template_page(d):
   </div>
 </section>
 """
-    return page(f"テンプレート — {SITE_TITLE}", body, 0, "社会課題を一定のスキームで描き出した考え方", nav="template")
+    return page(f"テンプレート — {SITE_TITLE}", body, 0, "社会課題を一定のスキームで描き出した考え方", nav="template", path="template")
 
 
 def render_sources(d):
@@ -935,7 +982,7 @@ def render_sources(d):
   </ul>
 </section>
 """
-    return page(f"データ出典 — {SITE_TITLE}", body, 0, "根拠に使ったデータと、その扱い方", nav="sources")
+    return page(f"データ出典 — {SITE_TITLE}", body, 0, "根拠に使ったデータと、その扱い方", nav="sources", path="sources")
 
 
 CSS = """
@@ -1265,6 +1312,9 @@ code{background:var(--code); border-radius:4px; padding:1px 5px; font-size:12.5p
 .site-footer a{color:#fff; text-underline-offset:3px}
 .footer-links{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:0 18px}
 .footer-links a{display:inline-block; padding:5px 0; font-size:13px; min-height:24px}
+.site-footer .footer-services-title{margin-top:24px}
+.footer-services{margin:4px 0 0; padding-left:1.2em; font-size:13px}
+.footer-services li{margin:0 0 6px}
 @media print{
   /* 端末がダークでも、紙は白い */
   :root{--paper:#fff; --panel:#fff; --ink:#000; --ink-soft:#333; --dim:#555;
@@ -1491,6 +1541,16 @@ def main():
     # 課題データそのものも配信する（他の人が再利用できるように）
     shutil.copy(DATA, os.path.join(OUT, "issues.json"))
     shutil.copy(os.path.join(ROOT, "schema", "issue.schema.json"), os.path.join(OUT, "issue.schema.json"))
+
+    # 共有カードの画像と、検索エンジン向けの sitemap.xml・robots.txt
+    shutil.copy(os.path.join(ROOT, "static", "og-issues.png"), os.path.join(OUT, OG_IMAGE))
+    paths = ["", "template", "sources"] + [f"issues/{it['slug']}" for it in issues]
+    with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
+        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        fh.write("".join(f"  <url><loc>{page_url(p)}</loc></url>\n" for p in paths))
+        fh.write("</urlset>\n")
+    with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
+        fh.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_ORIGIN}/sitemap.xml\n")
 
     templates = write_issue_templates(issues)
     print(

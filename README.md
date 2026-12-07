@@ -56,6 +56,7 @@ data/issues.json          全カードのデータ（ここが唯一の情報源
 schema/issue.schema.json  テンプレートのJSON Schema
 build.py                  issues.json → docs/ を生成
 docs/                     生成物。GitHub Pages の公開ディレクトリ
+static/og-issues.png      リンクを共有したときに出る画像（1200×630）。build.py が docs/assets/ へ写す
   index.html              一覧（テーマ絞り込み・並び替え。選択は URL に残るので共有できる）
   template.html           テンプレート仕様とアイコン集
   sources.html            データ出典と、その扱い方

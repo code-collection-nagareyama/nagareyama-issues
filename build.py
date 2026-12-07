@@ -475,6 +475,8 @@ def nav_link(label, href, current, name):
     return f'<a class="{cls}" href="{href}"{cur}>{label}</a>'
 
 
+# Google Search Console の所有確認（トップページだけに置く。消すと確認が外れる）
+GOOGLE_VERIFY = '\n<meta name="google-site-verification" content="qn9TAnOYt6kwjO80IpCvDLlLcjn4XfW5832yL3PCXFQ">'
 OG_IMAGE = "assets/og-issues.png"  # static/ から写す。1200×630
 OG_ALT = "緑の流山市の形と「データから描いた、流山の社会課題 10枚」の文字"
 OTHER_SERVICES = [
@@ -530,7 +532,7 @@ def page(title, body, css_depth=0, desc="", nav="index", path=""):
 <meta name="color-scheme" content="light dark">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-{og_tags(title, desc, path)}
+{og_tags(title, desc, path)}{GOOGLE_VERIFY if path == "" else ""}
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BE%3C/text%3E%3C/svg%3E">
 </head>
